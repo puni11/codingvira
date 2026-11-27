@@ -11,6 +11,8 @@ import Testimonials from "@/component/Testimonials";
 import TrustedBy from "@/component/TrustedBy";
 import ContactSection from "@/component/ContactSection";
 import Image from "next/image";
+import About from "@/component/About";
+import IndustriesSection from "@/component/IndustriesSection";
 export const metadata = {
   title: "CodeVira - cloud solutions, DevOps services, and website development",
   description:
@@ -89,7 +91,9 @@ export default function Home() {
   return (
     <div className="min-h-screen items-center justify-center bg-[#f4f5f8] font-sans dark:bg-black">
      <HeroSection />
-     <AzureServicesDark/>
+     <About />
+     <AzureServicesDark/> 
+     <IndustriesSection/>
      <BentoGrid />
      <ProcessSection />
      <IntegrationSection />

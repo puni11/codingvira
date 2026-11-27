@@ -4,18 +4,18 @@ import { ArrowUpRight, BarChart3, ShieldCheck, Zap, ArrowRight } from "lucide-re
 
 const CaseStudiesSection = () => {
   return (
-    <section className="w-full bg-[#F9FAFB] py-24 px-6">
+    <section className="w-full py-24 px-6">
       <div className="max-w-7xl mx-auto">
         
         {/* --- HEADER --- */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
           <div className="max-w-2xl">
-            <div className="inline-block px-4 py-1.5 rounded-full bg-violet-100 text-sm font-semibold text-violet-700 mb-6">
+            <div className="inline-block px-4 py-1.5 border-b text-sm font-semibold text-black mb-6">
               Success Stories
             </div>
-            <h2 className="text-3xl md:text-4xl  text-slate-900 tracking-tight leading-[1.1]">
+            <h2 className="text-3xl md:text-5xl  text-slate-900 tracking-tight leading-[1.1]">
               See how we help companies <br/>
-              <span className="text-violet-400">scale without limits.</span>
+             scale without limits.
             </h2>
           </div>
           
@@ -25,18 +25,15 @@ const CaseStudiesSection = () => {
         </div>
 
         {/* --- FEATURED CASE STUDY (Large Card) --- */}
-        <div className="relative w-full bg-white rounded-[2.5rem] p-8 md:p-12 shadow-sm border border-slate-100 mb-8 overflow-hidden group cursor-pointer">
+        <div className="relative w-full bg-white p-8 md:p-12 shadow-sm border border-slate-100 mb-0 overflow-hidden group cursor-pointer">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             
             {/* Text Content */}
             <div className="relative z-10 order-2 lg:order-1">
-              <div className="w-12 h-12 bg-slate-900 rounded-xl flex items-center justify-center mb-8 text-white  text-xl">
-                 F
-              </div>
-              <h3 className="text-3xl md:text-4xl  text-slate-900 mb-4">
+              <h3 className="text-2xl md:text-3xl  text-slate-900 mb-4">
                 FinTech Global: Zero-downtime migration for 5M+ users.
               </h3>
-              <p className="text-slate-500 text-lg mb-8 leading-relaxed">
+              <p className="text-slate-500 text-md mb-8 leading-relaxed">
                 We helped FinTech Global migrate their legacy on-premise infrastructure to a hybrid Azure environment, reducing operational costs by 40% while ensuring 100% data integrity during the transition.
               </p>
               
@@ -54,19 +51,19 @@ const CaseStudiesSection = () => {
 
               {/* Tags */}
               <div className="flex flex-wrap gap-3">
-                <span className="px-4 py-1.5 rounded-full border border-slate-200 text-xs  text-slate-600">Azure</span>
-                <span className="px-4 py-1.5 rounded-full border border-slate-200 text-xs  text-slate-600">DevOps</span>
-                <span className="px-4 py-1.5 rounded-full border border-slate-200 text-xs  text-slate-600">Security</span>
+                <span className="px-4 py-1.5 rounded border border-slate-200 text-xs  text-slate-600">Azure</span>
+                <span className="px-4 py-1.5 rounded border border-slate-200 text-xs  text-slate-600">DevOps</span>
+                <span className="px-4 py-1.5 rounded border border-slate-200 text-xs  text-slate-600">Security</span>
               </div>
             </div>
 
             {/* Visual / Image */}
-            <div className="order-1 lg:order-2 relative h-[300px] lg:h-[400px] rounded-[2rem] overflow-hidden">
-               <div className="absolute inset-0 bg-gradient-to-tr from-violet-100 to-indigo-50" />
+            <div className="order-1 lg:order-2 relative h-[300px] lg:h-[400px] overflow-hidden">
+               <div className="absolute inset-0 bg-gradient-to-tr from-gray-100 to-indigo-50" />
                
                {/* Abstract Dashboard Visual */}
                <div 
-                 className="absolute inset-4 bg-white rounded-2xl shadow-xl p-6 border border-slate-100 flex flex-col gap-4"
+                 className="absolute inset-4 bg-white shadow-xl p-6 border border-slate-100 flex flex-col gap-4"
                
                >
                   <div className="w-full h-8 bg-slate-50 rounded-lg flex items-center px-4 gap-2">
@@ -92,7 +89,7 @@ const CaseStudiesSection = () => {
         </div>
 
         {/* --- SECONDARY GRID (3 Columns) --- */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
           
           {/* Card 1: E-commerce */}
           <CaseStudyCard 
@@ -135,7 +132,7 @@ const CaseStudiesSection = () => {
 // --- Helper Component ---
 const CaseStudyCard = ({ category, title, metric, icon, color }: { category: string, title: string, metric: string, icon: React.ReactNode, color: string }) => {
   return (
-    <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition-all cursor-pointer group flex flex-col justify-between min-h-[320px]">
+    <div className="bg-white p-8 shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition-all cursor-pointer group flex flex-col justify-between min-h-[320px]">
       
       <div>
         <div className={`w-12 h-12 ${color} rounded-2xl flex items-center justify-center mb-6`}>

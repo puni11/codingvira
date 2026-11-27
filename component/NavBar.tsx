@@ -1,346 +1,168 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { MouseEvent } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { 
-  ChevronDown, 
-  ArrowRight, 
-  Zap, 
-  BarChart, 
-  Globe, 
-  BookOpen, 
-  Menu, // Imported Menu icon
-  X,     // Imported Close icon
-  Cloud,
-  AppWindow,
-  Globe2,
-  ServerIcon,
-  ShieldCheck,
-  Layout,
-  Terminal,
-  ShoppingBag,
-  FileText
-} from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
-import SmallCircleIcon from "./ui/SmallCircleIcon";
-import Button from "./ui/Button";
+import { usePathname } from "next/navigation";
+import { Menu, X, ArrowUpRight } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Inter_Tight } from "next/font/google";
 
-function handleLogin(e: MouseEvent<HTMLButtonElement>) {
-  console.log(e);
-}
+const sans = Inter_Tight({ subsets: ["latin"], display: "swap" });
 
-function handleClick(e: string) {
-  console.log(e);
-}
-
-// --- Utility ---
-function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
-
-// --- Data ---
-type NavItem = {
-  label: string;
-  href?:string;
-  hasDropdown?: boolean;
-  dropdownData?: { title: string; desc: string; icon: React.ReactNode }[];
-};
-
-const NAV_LINKS: NavItem[] = [
-  // {
-  //   label: "Cloud Services",
-  //   hasDropdown: true,
-  //   dropdownData: [
-  //     { 
-  //     title: "Amazon Web Services", 
-  //     desc: "Scalable infrastructure & storage", 
-  //     icon: <Cloud className="w-5 h-5 text-[#141414]" /> // AWS Orange
-  //   },
-  //   { 
-  //     title: "Microsoft Azure", 
-  //     desc: "Enterprise hybrid cloud solutions", 
-  //     icon: <AppWindow className="w-5 h-5 text-[#141414]" /> // Azure Blue
-  //   },
-  //   { 
-  //     title: "Google Cloud Platform", 
-  //     desc: "AI, Data Analytics & Kubernetes", 
-  //     icon: <Globe2 className="w-5 h-5 text-[#141414]" /> // Google Blue
-  //   },
-  //   { 
-  //     title: "Private Cloud", 
-  //     desc: "Dedicated single-tenant environments", 
-  //     icon: <ServerIcon className="w-5 h-5 text-[#141414]" /> 
-  //   },
-  //   { 
-  //     title: "Multi-Cloud Security", 
-  //     desc: "Unified protection across all platforms", 
-  //     icon: <ShieldCheck className="w-5 h-5 text-[#141414]" /> 
-  //   },
-  //   ],
-  // },
-  // {
-  //   label: "Product Services",
-  //   hasDropdown: true,
-  //   dropdownData: [
-  //     { title: "Modern Frontend", desc: "React, Next.js, Vue", icon: <Layout className="w-5 h-5 text-[#141414]" /> },
-  //     { title: "Backend Systems", desc: "Node.js, Python, Go", icon: <Terminal className="w-5 h-5 text-[#141414]" /> },
-  //     { title: "E-commerce", desc: "Shopify & Custom Stores", icon: <ShoppingBag className="w-5 h-5 text-[#141414]" /> },
-  //     { title: "Headless CMS", desc: "Sanity, Strapi, Contentful", icon: <FileText className="w-5 h-5 text-[#141414]" /> },
-  //   ],
-  // },
-  // {
-  //   label: "Insights",
-  //   hasDropdown: true,
-  //   dropdownData: [
-  //     { title: "Case Studies", desc: "Real world examples", icon: <Zap className="w-5 h-5 text-pink-500" /> },
-  //   ],
-  // },
-  { label: "Our Services", href:'/services', hasDropdown: false },
-  { label: "Verify Certificate", href:'/verify-certificate', hasDropdown: false },
-  { label: "Contact us", href:'/contact-us', hasDropdown: false },
+const NAV_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Our Services", href: "/services" },
+  { label: "Verify Certificate", href: "/verify-certificate" },
+  { label: "Contact Us", href: "/contact-us" },
 ];
 
+function Logo() {
+  return (
+    <svg width="30" height="30" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+      <path d="M0 50L75 0V50L0 50Z" fill="#A78BFA" />
+      <path d="M0 50L75 100V50L0 50Z" fill="#A78BFA" />
+      <path d="M75 0V100L25 50L75 0Z" fill="#1e1b4b" opacity="0.4" />
+      <path d="M0 50L75 0L50 50Z" fill="#A78BFA" />
+      <path d="M0 50L75 100L50 50Z" fill="#A78BFA" />
+      <path d="M75 0L75 100L50 50Z" fill="#4C1D95" />
+    </svg>
+  );
+}
 
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
 
-// --- Component ---
-const Navbar = () => {
-  const [hoveredTab, setHoveredTab] = useState<string | null>(null);
-  
-  // Mobile State
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileExpandedTab, setMobileExpandedTab] = useState<string | null>(null);
-
-  // Lock body scroll when mobile menu is open
+  // Close on route change + Escape
+  useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-  }, [mobileMenuOpen]);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
-    <motion.nav
-      // --- ON LOAD ANIMATION ---
-      initial={{ opacity: 0, y: -20, filter: "blur(12px)" }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      transition={{
-        duration: 0.8,
-        ease: [0.25, 0.4, 0.25, 1],
-        delay: 0.2,
-      }}
-      className="w-full bg-gray-50 border-b border-gray-100 py-4 px-6 md:px-12 fixed top-0 z-50 font-sans "
-      onMouseLeave={() => setHoveredTab(null)}
-    >
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
-        
-        {/* --- LEFT: LOGO --- */}
-        <Link
-          href="/"
-          className={cn(
-            "flex items-center gap-3 group transition-all duration-500 z-50 relative", // z-50 to stay above mobile menu
-            hoveredTab && "blur-[2px] opacity-60"
-          )}
-          onClick={() => setMobileMenuOpen(false)}
-        >
-          <svg width="35" height="35" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <path d="M0 50L75 0V50L0 50Z" fill="#A78BFA" />
-  
-  <path d="M0 50L75 100V50L0 50Z" fill="#A78BFA" />
-  
-  <path d="M75 0V100L25 50L75 0Z" fill="#1e1b4b" opacity="0.4" />
-  
-  <g>
-    <path d="M0 50 L75 0 L50 50 Z" fill="#A78BFA" />
-    
-    <path d="M0 50 L75 100 L50 50 Z" fill="#A78BFA" />
-    
-    <path d="M75 0 L75 100 L50 50 Z" fill="#4C1D95" />
-  </g>
-</svg>
-          <div className="text-2xl sm:text-3xl font-sans tracking-tight">
-            <span className=" text-slate-900">codevira {" "}</span>
-            <span className="font-normal text-slate-500">labs</span>
-          </div>
-        </Link>
+    <header className={`${sans.className} fixed top-0 inset-x-0 z-50 flex justify-center px-8 pointer-events-none`}>
+      <motion.div
+        initial={{ y: -70, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className="pointer-events-auto relative w-full max-w-[1040px] bg-black text-white rounded-b-[28px]"
+      >
+        {/* Inverted corner shoulders (the "notch" flare) */}
+        <span
+          aria-hidden
+          className="absolute top-0 -left-5 w-5 h-5"
+          style={{ background: "radial-gradient(circle at 0 100%, transparent 19.5px, #000 20px)" }}
+        />
+        <span
+          aria-hidden
+          className="absolute top-0 -right-5 w-5 h-5"
+          style={{ background: "radial-gradient(circle at 100% 100%, transparent 19.5px, #000 20px)" }}
+        />
 
-        {/* --- CENTER: DESKTOP LINKS --- */}
-        <div className="hidden md:flex items-center space-x-2 relative">
-          {NAV_LINKS.map((link) => (
-            <div
-              key={link.label}
-              className="relative px-4 py-2"
-              onMouseEnter={() => setHoveredTab(link.label)}
-            >
-              <Link 
-              href={`${link.href ? link.href : '#'}`}
-                className={cn(
-                  "flex items-center gap-1 text-lg text-slate-600 transition-all duration-300 ease-out",
-                  hoveredTab && hoveredTab !== link.label
-                    ? "blur-[2px] opacity-60 scale-95"
-                    : "opacity-100 scale-100",
-                  hoveredTab === link.label ? "text-slate-900" : ""
-                )}
-              >
-                {link.label}
-                {link.hasDropdown && (
-                  <ChevronDown
-                    className={cn(
-                      "w-4 h-4 transition-transform duration-300",
-                      hoveredTab === link.label ? "rotate-180 text-slate-900" : "text-slate-400"
-                    )}
-                  />
-                )}
-              </Link>
+        {/* Bar */}
+        <div className="h-[58px] pl-4 pr-3 flex items-center">
+          <Link href="/" className="flex items-center gap-0.5" onClick={() => setOpen(false)}>
+            <Logo />
+            <span className="text-[17px] font-semibold tracking-tight">
+              CodeVira <span className="font-normal text-white/60">Labs</span>
+            </span>
+          </Link>
 
-              <AnimatePresence>
-                {link.hasDropdown && hoveredTab === link.label && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10, filter: "blur(10px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    exit={{ opacity: 0, y: 10, filter: "blur(5px)" }}
-                    transition={{ type: "spring", stiffness: 200, damping: 20 }}
-                    className="absolute top-full left-0 mt-2 w-64 bg-white rounded-xl border border-gray-100 shadow-xl shadow-gray-100/50 p-2 overflow-hidden"
-                  >
-                    <div className="flex flex-col gap-1">
-                      {link.dropdownData?.map((item, idx) => (
-                        <Link
-                          key={idx}
-                          href="#"
-                          className="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50 transition-colors group/item"
-                        >
-                          <div className="mt-1 opacity-70 group-hover/item:opacity-100 transition-opacity">
-                            {item.icon}
-                          </div>
-                          <div>
-                            <div className="text-sm font-semibold text-slate-900">{item.title}</div>
-                            <div className="text-xs text-slate-500">{item.desc}</div>
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          ))}
-        </div>
+          {/* Desktop links */}
+          <nav className="hidden lg:flex items-center gap-7 ml-9">
+            {NAV_LINKS.map((link) => {
+              const active = pathname === link.href;
+              return (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  className={`text-[13px] font-semibold transition-colors duration-200 ${
+                    active ? "text-white" : "text-white/55 hover:text-white"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
 
-        {/* --- RIGHT: DESKTOP CTA --- */}
-        {/* <div
-          className={cn(
-            "hidden md:flex items-center transition-all duration-500",
-            hoveredTab && "blur-[2px] opacity-60"
-          )}
-        >
-          <Button onClick={handleLogin}  bgClass="bg-[#8b5cf6]" hoverClass="bg-[#7c3aed]" border={true}>
-            Get Started
-          </Button>
-        </div> */}
+          <div className="flex-1" />
 
-        {/* --- MOBILE: TOGGLE BUTTON --- */}
-        <div className="md:hidden z-50 relative">
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 text-slate-600 hover:text-slate-900 transition-colors"
+          {/* Desktop CTA */}
+          <Link
+            href="/contact-us"
+            className="hidden lg:flex group items-center gap-1.5 bg-white text-black rounded-[10px] px-4 h-9 text-[13px] font-semibold hover:bg-[#e4d8ff] transition-colors duration-200"
           >
-            {mobileMenuOpen ? <X className="w-8 h-8" /> : <Menu className="w-8 h-8" />}
+            {"Let's Talk"}
+            <ArrowUpRight size={15} className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
+
+          {/* Mobile toggle */}
+          <button
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? "Close navigation" : "Open navigation"}
+            aria-expanded={open}
+            className="lg:hidden w-10 h-10 flex items-center justify-center text-white/60 hover:text-white transition-colors"
+          >
+            {open ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
-      </div>
 
-      {/* --- MOBILE MENU OVERLAY --- */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20, filter: "blur(10px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: -20, filter: "blur(10px)" }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 bg-white z-40 pt-24 px-6 md:hidden flex flex-col h-screen overflow-y-auto"
-          >
-            <div className="flex flex-col space-y-2">
-              {NAV_LINKS.map((link) => (
-                <div key={link.label} className="border-b border-gray-50 pb-2">
-                  <button
-                    onClick={() => {
-                      if (link.hasDropdown) {
-                        setMobileExpandedTab(
-                          mobileExpandedTab === link.label ? null : link.label
-                        );
-                      } else {
-                        setMobileMenuOpen(false);
-                      }
-                    }}
-                    className="flex items-center justify-between w-full py-3 text-md text-slate-800"
-                  >
-                    {link.label}
-                    {link.hasDropdown && (
-                      <ChevronDown
-                        className={cn(
-                          "w-5 h-5 text-slate-400 transition-transform duration-300",
-                          mobileExpandedTab === link.label ? "rotate-180" : ""
-                        )}
-                      />
-                    )}
-                  </button>
-
-                  {/* Mobile Accordion Content */}
-                  <AnimatePresence>
-                    {link.hasDropdown && mobileExpandedTab === link.label && (
+        {/* Mobile panel — expands out of the notch */}
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div
+              key="panel"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:hidden overflow-hidden"
+            >
+              <div className="px-6 pt-5 pb-4">
+                <nav className="flex flex-col">
+                  {NAV_LINKS.map((link, i) => {
+                    const active = pathname === link.href;
+                    return (
                       <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.3 }}
-                        className="overflow-hidden"
+                        key={link.label}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.08 + i * 0.05 }}
                       >
-                        <div className="flex flex-col gap-2 pl-4 py-2 bg-slate-50 rounded-lg mb-2">
-                          {link.dropdownData?.map((item, idx) => (
-                            <Link
-                              key={idx}
-                              href="#"
-                              onClick={() => setMobileMenuOpen(false)}
-                              className="flex items-center gap-3 p-2 rounded-md hover:bg-slate-100 transition-colors"
-                            >
-                              <div className="opacity-80 scale-75">{item.icon}</div>
-                              <div>
-                                <div className="text-sm font-semibold text-slate-900">
-                                  {item.title}
-                                </div>
-                                <div className="text-xs text-slate-500">{item.desc}</div>
-                              </div>
-                            </Link>
-                          ))}
-                        </div>
+                        <Link
+                          href={link.href}
+                          onClick={() => setOpen(false)}
+                          className={`block py-3.5 text-[26px] font-medium tracking-tight transition-colors ${
+                            active ? "text-white" : "text-white/50 hover:text-white"
+                          }`}
+                        >
+                          {link.label}
+                        </Link>
                       </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              ))}
-            </div>
+                    );
+                  })}
+                </nav>
+              </div>
 
-            {/* Mobile CTA */}
-            <div className="mt-8 mb-12">
-              <Button 
-                onClick={(e) => {
-                   handleLogin(e);
-                   setMobileMenuOpen(false);
-                }} 
-                icon={<ArrowRight />} 
-                className="w-full justify-center text-lg py-4"
-              >
-                Get Started
-              </Button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.nav>
+              <div className="px-3 pb-3">
+                <Link
+                  href="/contact-us"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center justify-center gap-1.5 bg-white text-black rounded-[10px] h-11 text-sm font-semibold"
+                >
+                  {"Let's Talk"} <ArrowUpRight size={16} />
+                </Link>
+                <p className="text-center text-white/35 text-xs mt-3 mb-1">
+                  CodeVira Labs — Technology that moves business forward.
+                </p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    </header>
   );
-};
-
-export default Navbar;
+}
