@@ -1,171 +1,119 @@
-"use client";
+import Link from "next/link";
+import Image from "next/image";
+import { Inter_Tight, Instrument_Serif } from "next/font/google";
 
-import React from "react";
-import { motion } from "framer-motion";
-import { ArrowUpRight, CalendarDays, Tag, ArrowRight } from "lucide-react";
+const sans = Inter_Tight({ subsets: ["latin"], weight: ["300", "400", "500"] });
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: "italic" });
 
-// --- Mock Data ---
-const BLOG_POSTS = [
+type Post = {
+  slug: string;
+  category: string;
+  readTime: string;
+  title: string;
+  description: string;
+  cover: [string, string, string]; // line 1, big word, line 3
+  accent: string;
+  bg: string;
+  image?: string; // optional: path in /public replaces the generated cover
+};
+
+const posts: Post[] = [
   {
-    id: 1,
-    category: "Cloud Strategy",
-    date: "Oct 24, 2023",
-    title: "The Future of Multi-Cloud: Strategies for 2025 and Beyond",
-    description: "Explore how enterprises are shifting from hybrid to true multi-cloud architectures to maximize resilience, avoid vendor lock-in, and optimize costs across global infrastructure.",
-    image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1080&auto=format&fit=crop",
-    featured: true,
+    slug: "agentic-ai-managed-it-2026",
+    category: "AI",
+    readTime: "8 min",
+    title: "Agentic AI in Managed IT: What to Automate in 2026",
+    description:
+      "Where AI agents can help with ticket triage, patching and incident response, and where a human should still approve each action.",
+    cover: ["How to use", "Agentic AI", "in IT operations"],
+    accent: "#e9ff3d",
+    bg: "radial-gradient(circle at 70% 90%, #2456b8, #07163a 70%)",
   },
   {
-    id: 2,
-    category: "DevSecOps",
-    date: "Oct 20, 2023",
-    title: "Shifting Left: Integrating Security into Your CI/CD Pipeline",
-    image: "https://images.unsplash.com/photo-1555949963-aa79dcee981c?q=80&w=400&auto=format&fit=crop",
+    slug: "finops-ai-cloud-costs-2026",
+    category: "Cloud",
+    readTime: "7 min",
+    title: "FinOps for AI: Keeping Cloud Bills Under Control in 2026",
+    description:
+      "Practical ways to track GPU and model API spend, set budgets, and choose the right size of model for each workload.",
+    cover: ["Cloud costs", "FinOps", "for AI workloads"],
+    accent: "#4dffa6",
+    bg: "radial-gradient(circle at 50% 0%, #0d6b43, #020a06 65%)",
   },
   {
-    id: 3,
-    category: "AI & Automation",
-    date: "Oct 15, 2023",
-    title: "Leveraging Generative AI for IT Service Management (ITSM)",
-    image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?q=80&w=400&auto=format&fit=crop",
-  },
-  {
-    id: 4,
-    category: "Cybersecurity",
-    date: "Oct 10, 2023",
-    title: "Zero Trust Architecture: A Practical Implementation Guide",
-    image: "https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=400&auto=format&fit=crop",
-  },
-  {
-    id: 5,
-    category: "Edge Computing",
-    date: "Oct 5, 2023",
-    title: "Processing at the Edge: Reducing Latency for IoT",
-    image: "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?q=80&w=400&auto=format&fit=crop",
+    slug: "generative-engine-optimization-2026",
+    category: "Marketing",
+    readTime: "6 min",
+    title: "SEO to GEO: Getting Found in AI Search in 2026",
+    description:
+      "How to structure your content so AI answer engines can understand and cite it, without giving up classic SEO basics.",
+    cover: ["Getting found in", "AI Search", "SEO meets GEO"],
+    accent: "#ffd83d",
+    bg: "radial-gradient(circle at 20% 70%, #5a4a00, #070601 65%)",
   },
 ];
 
-const BlogSection = () => {
-  const featuredPost = BLOG_POSTS.find((post) => post.featured);
-  const sliderPosts = BLOG_POSTS.filter((post) => !post.featured);
-
-  // Duplicated list for seamless looping
-  // We triple it here to ensure there is always content filling the view during the transit
-  const duplicatedSliderPosts = [...sliderPosts, ...sliderPosts, ...sliderPosts];
-
+export default function BlogSection() {
   return (
-    <section className="w-full bg-white py-24 px-6 font-sans" id="blog">
-      <div className="max-w-7xl mx-auto">
-        
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
-          <div>
-            <div className="inline-block px-4 py-1.5 rounded-full bg-violet-100 text-sm font-semibold text-violet-700 mb-6">
-              Our Insights
-            </div>
-            <h2 className="text-4xl md:text-5xl  text-slate-900 tracking-tight leading-[1.1]">
-              Latest trends, <br />
-              tech, and strategies.
-            </h2>
-          </div>
-          {/* <button className="hidden md:flex items-center gap-2 text-slate-900  hover:gap-4 transition-all group">
-            View all articles <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-          </button> */}
+    <section id="blog" className={`${sans.className} w-full bg-[#f3f4f6] px-6 py-24`}>
+      <div className="mx-auto max-w-[1168px]">
+        <h2 className="mx-auto mb-16 max-w-2xl text-center text-3xl font-medium leading-tight tracking-tight text-black md:text-[42px]">
+          Get deeper insights, tips, and real talk from the blog.
+        </h2>
+
+        <div className="grid gap-x-6 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+          {posts.map((post) => (
+            <Link key={post.slug} href={`/blog/${post.slug}`} className="group block">
+              <div
+                className="relative aspect-[4/3] overflow-hidden rounded-xl"
+                style={{ background: post.bg }}
+              >
+                {post.image ? (
+                  <Image
+                    src={post.image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                ) : (
+                  <div
+                    aria-hidden
+                    className="flex h-full flex-col items-center justify-center p-6 text-center text-white transition-transform duration-500 group-hover:scale-105"
+                  >
+                    <span className="text-xl">{post.cover[0]}</span>
+                    <span className={`${serif.className} text-6xl leading-none`} style={{ color: post.accent }}>
+                      {post.cover[1]}
+                    </span>
+                    <span className="mt-1 text-xl">{post.cover[2]}</span>
+                    <span className="absolute bottom-4 right-4 text-xs">CodeVira Labs</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-4 inline-flex divide-x divide-neutral-200 rounded-full bg-white text-xs text-neutral-700 shadow-md shadow-black/5">
+                <span className="px-3.5 py-2">{post.category}</span>
+                <span className="px-3.5 py-2">{post.readTime}</span>
+              </div>
+              <h3 className="mt-4 truncate text-lg font-medium text-black group-hover:underline">
+                {post.title}
+              </h3>
+              <p className="mt-2 line-clamp-2 text-sm font-light leading-relaxed text-neutral-700">
+                {post.description}
+              </p>
+            </Link>
+          ))}
         </div>
 
-        {/* --- MAIN CONTENT GRID --- */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-16 items-start">
-          
-          {/* === LEFT SIDE: FEATURED BLOG POST (Span 2 columns) === */}
-          <div className="lg:col-span-2 flex flex-col group cursor-pointer">
-            {/* Image Container */}
-            <div className="relative h-[300px] md:h-[450px] rounded-[2rem] overflow-hidden mb-8 shadow-lg">
-              <img 
-                src={featuredPost?.image} 
-                alt={featuredPost?.title} 
-                className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-in-out"
-              />
-              <div className="absolute top-6 left-6 bg-white/95 backdrop-blur-sm px-4 py-2 rounded-full text-sm  text-violet-700 flex items-center gap-2 shadow-sm">
-                <Tag className="w-4 h-4" /> Featured
-              </div>
-            </div>
-
-            {/* Content */}
-            <div className="flex items-center gap-6 text-sm text-slate-500 mb-4">
-               <span className="flex items-center gap-2 text-violet-600 font-semibold">
-                  <Tag className="w-4 h-4" /> {featuredPost?.category}
-               </span>
-               <span className="flex items-center gap-2">
-                  <CalendarDays className="w-4 h-4" /> {featuredPost?.date}
-               </span>
-            </div>
-            
-            <h3 className="text-3xl md:text-4xl  text-slate-900 mb-4 leading-tight group-hover:text-violet-700 transition-colors">
-              {featuredPost?.title}
-            </h3>
-            
-            <p className="text-slate-500 text-lg leading-relaxed mb-8 max-w-2xl">
-              {featuredPost?.description}
-            </p>
-            
-            {/* Read More Icon/Button */}
-            {/* <div className="mt-auto flex items-center gap-3 text-slate-900  text-lg group/btn">
-              Read Article
-              <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center group-hover/btn:bg-violet-600 group-hover/btn:text-white transition-all duration-300 group-hover/btn:rotate-45">
-                 <ArrowUpRight className="w-5 h-5" />
-              </div>
-            </div> */}
-          </div>
-
-
-          {/* === RIGHT SIDE: VERTICAL SLIDER (Span 1 column) === */}
-          {/* Fixed height to balance with the left side image + content area */}
-          <div className="lg:col-span-1 h-[700px] flex flex-col pt-4">
-            <div className="flex items-center justify-between mb-6">
-                <h4 className="text-xl  text-slate-900">Recent Updates</h4>
-            </div>
-            
-            {/* The Scrolling Container Track */}
-            {/* Added CSS mask-image for smooth fade in/out at edges */}
-            <div className="flex-1 relative overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)]">
-                <motion.div
-                  // Move upwards from 0% to -33.33% (one-third of the tripled list)
-                  animate={{ y: ["0%", "-33.33%"] }}
-                  transition={{
-                    ease: "linear",
-                    duration: 40, // Slower duration for smoother readability
-                    repeat: Infinity,
-                  }}
-                  className="flex flex-col gap-5 pb-5" // Reduced gap slightly
-                >
-                  {duplicatedSliderPosts.map((post, index) => (
-                    // Individual Slider Card
-                    <div 
-                      key={`${post.id}-${index}`} 
-                      className="flex items-start gap-4 p-4 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md hover:border-violet-100 transition-all cursor-pointer group/mini"
-                    >
-                       <div className="w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-slate-100">
-                          <img src={post.image} alt={post.title} className="w-full h-full object-cover group-hover/mini:scale-110 transition-transform duration-500" />
-                       </div>
-                       <div>
-                          <div className="text-[11px]  text-violet-600 mb-1 uppercase tracking-wider">{post.category}</div>
-                          <h5 className="text-[15px]  text-slate-900 leading-snug line-clamp-2 group-hover/mini:text-violet-700 transition-colors">
-                            {post.title}
-                          </h5>
-                          <div className="text-xs text-slate-400 mt-2 flex items-center gap-1">
-                            <CalendarDays className="w-3 h-3" /> {post.date}
-                          </div>
-                       </div>
-                    </div>
-                  ))}
-                </motion.div>
-            </div>
-          </div>
-
+        <div className="mt-16 text-center">
+          <Link
+            href="/blog"
+            className="inline-block rounded-full bg-black px-5 py-3.5 text-sm text-white shadow-[-24px_30px_30px_-12px_rgba(0,0,0,0.25)] transition-transform hover:-translate-y-0.5"
+          >
+            View All Blogs
+          </Link>
         </div>
       </div>
     </section>
   );
-};
-
-export default BlogSection;
+}

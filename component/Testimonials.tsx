@@ -1,216 +1,274 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Star } from "lucide-react";
+import { Inter_Tight } from "next/font/google";
 
-// --- Data: Managed Services Context ---
+const sans = Inter_Tight({ subsets: ["latin"], display: "swap" });
+
+/* ------------------------------------------------------------------ */
+/*  CONTENT                                                            */
+/* ------------------------------------------------------------------ */
+
 type Testimonial = {
   id: number;
   name: string;
   role: string;
   text: string;
-  img: string;
+  rating: string;
+  /** Optional photo. Without it, an initial circle is shown */
+  img?: string;
+  /** Two proof points shown at the bottom of the card */
+  stats: [{ value: string; label: string }, { value: string; label: string }];
 };
-    const TESTIMONIALS:Testimonial[] = [
-    {
-        id: 1,
-        name: "James Carter",
-        role: "CTO, FinTech Global",
-        text: "We were struggling with AWS costs and downtime. NextMSP optimized our entire cloud infrastructure, reducing our monthly bill by 40% while hitting 99.99% uptime.",
-        img: "https://i.pravatar.cc/150?img=11",
-    },
-    {
-        id: 2,
-        name: "Sarah Jenkins",
-        role: "Director of Operations",
-        text: "The 24/7 SOC team is our safety net. They detected and neutralized a ransomware attempt at 3 AM on a Sunday before it even touched our endpoints.",
-        img: "https://i.pravatar.cc/150?img=5",
-    },
-    {
-        id: 3,
-        name: "Michael Chen",
-        role: "Founder, ScaleUp Inc.",
-        text: "Scaling from 20 to 200 employees was seamless. Your team handled all the device procurement, onboarding, and identity management perfectly.",
-        img: "https://i.pravatar.cc/150?img=3",
-    },
-    {
-        id: 4,
-        name: "Emily Davis",
-        role: "Compliance Officer",
-        text: "Achieving SOC2 compliance seemed impossible until we brought you on. The automated reporting and security controls made the audit a breeze.",
-        img: "https://i.pravatar.cc/150?img=9",
-    },
-    {
-        id: 5,
-        name: "David Wilson",
-        role: "VP of Engineering",
-        text: "It feels like having an in-house enterprise IT team for a fraction of the cost. The response time on tickets is consistently under 15 minutes.",
-        img: "https://i.pravatar.cc/150?img=13",
-    },
-    ];
 
-const Testimonials = () => {
-  const [activeIndex, setActiveIndex] = useState(1);
-  const [isPaused, setIsPaused] = useState(false); // Track hover state
+const HEADING = ["Real Infrastructure.", "Real Results."];
 
-  const handleNext = () => {
-    setActiveIndex((prev) => (prev + 1) % TESTIMONIALS.length);
-  };
+// Stats are drawn from each quote. Replace them with your exact figures.
+const TESTIMONIALS: Testimonial[] = [
+  {
+    id: 1,
+    name: "James Carter",
+    role: "CTO, FinTech Global",
+    text: "We were struggling with AWS costs and downtime. NextMSP optimized our entire cloud infrastructure, reducing our monthly bill by 40% while hitting 99.99% uptime.",
+    rating: "5/5",
+    stats: [
+      { value: "40%", label: "Lower monthly cloud bill" },
+      { value: "99.99%", label: "Uptime achieved" },
+    ],
+  },
+  {
+    id: 2,
+    name: "Sarah Jenkins",
+    role: "Director of Operations",
+    text: "The 24/7 SOC team is our safety net. They detected and neutralized a ransomware attempt at 3 AM on a Sunday before it even touched our endpoints.",
+    rating: "5/5",
+    stats: [
+      { value: "24/7", label: "SOC coverage" },
+      { value: "0", label: "Endpoints affected" },
+    ],
+  },
+  {
+    id: 3,
+    name: "Michael Chen",
+    role: "Founder, ScaleUp Inc.",
+    text: "Scaling from 20 to 200 employees was seamless. Your team handled all the device procurement, onboarding, and identity management perfectly.",
+    rating: "5/5",
+    stats: [
+      { value: "20 → 200", label: "Employees onboarded" },
+      { value: "10x", label: "Team growth supported" },
+    ],
+  },
+  {
+    id: 4,
+    name: "Emily Davis",
+    role: "Compliance Officer",
+    text: "Achieving SOC2 compliance seemed impossible until we brought you on. The automated reporting and security controls made the audit a breeze.",
+    rating: "5/5",
+    stats: [
+      { value: "SOC 2", label: "Compliance achieved" },
+      { value: "Automated", label: "Audit reporting" },
+    ],
+  },
+  {
+    id: 5,
+    name: "David Wilson",
+    role: "VP of Engineering",
+    text: "It feels like having an in-house enterprise IT team for a fraction of the cost. The response time on tickets is consistently under 15 minutes.",
+    rating: "5/5",
+    stats: [
+      { value: "< 15 min", label: "Ticket response time" },
+      { value: "Fraction", label: "Of the in-house cost" },
+    ],
+  },
+];
 
-  const handlePrev = () => {
-    setActiveIndex((prev) => (prev - 1 + TESTIMONIALS.length) % TESTIMONIALS.length);
-  };
+const AUTOPLAY_MS = 7000;
+const AVATAR_COLORS = ["#4a9bd1", "#6d4bd8", "#3b4fe0", "#1a8fc9", "#2f7f6f"];
 
-  // --- AUTO-PLAY EFFECT ---
+/* ------------------------------------------------------------------ */
+
+export default function Testimonials() {
+  const reduce = useReducedMotion();
+  const [[index, dir], setState] = useState<[number, number]>([0, 1]);
+  const [paused, setPaused] = useState(false);
+
+  const total = TESTIMONIALS.length;
+  const item = TESTIMONIALS[index];
+
+  const go = useCallback(
+    (step: number) =>
+      setState(([i]) => [(i + step + total) % total, step > 0 ? 1 : -1]),
+    [total]
+  );
+
+  // Auto-advance. Pauses on hover/focus and when reduced motion is on.
   useEffect(() => {
-    if (isPaused) return; // Don't slide if paused
+    if (paused || reduce) return;
+    const t = setTimeout(() => go(1), AUTOPLAY_MS);
+    return () => clearTimeout(t);
+  }, [index, paused, reduce, go]);
 
-    const interval = setInterval(() => {
-      handleNext();
-    }, 3000); // 5 seconds delay
-
-    return () => clearInterval(interval); // Cleanup on unmount
-  }, [isPaused]); // Re-run effect if pause state changes
-
-  // Helper to get the 3 visible items based on active index
-  const getVisibleItems = () => {
-    const len = TESTIMONIALS.length;
-    const prevIndex = (activeIndex - 1 + len) % len;
-    const nextIndex = (activeIndex + 1) % len;
-    return [TESTIMONIALS[prevIndex], TESTIMONIALS[activeIndex], TESTIMONIALS[nextIndex]];
-  };
-
-  const visibleTestimonials = getVisibleItems();
+  const arrow =
+    "flex h-14 w-14 items-center justify-center rounded-full bg-white text-black shadow-[0_10px_30px_-10px_rgba(0,0,0,0.25)] ring-1 ring-black/5 transition-transform duration-300 hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black md:h-[82px] md:w-[82px]";
 
   return (
-    <section className="w-full bg-white py-24 px-6 overflow-hidden">
-      <div className="max-w-7xl mx-auto flex flex-col items-center text-center">
-        
-        {/* --- HEADER --- */}
-        <div className="inline-block px-4 py-1.5 rounded-full bg-violet-100 text-sm d text-violet-700 mb-6">
-          Client Success Stories
-        </div>
-        
-        <h2 className="text-4xl md:text-5xl text-slate-900 mb-6 tracking-tight">
-          Real Infrastructure. Real Results.
-        </h2>
-        
-        <p className="text-lg text-slate-500 mb-16 max-w-2xl leading-relaxed">
-          "NextMSP delivered our entire cloud migration ahead of schedule—flawless execution and a partnership that lets us sleep at night."
-        </p>
+    <section
+      className={`${sans.className} w-full overflow-hidden bg-[#fafafa] px-5 py-20 text-[#0b0b0b] md:px-10 md:py-28`}
+    >
+      <h2 className="mx-auto text-center text-[34px] font-medium leading-[1.1] tracking-[-0.05em] sm:text-5xl md:text-[56px]">
+        {HEADING[0]}
+        <br />
+        {HEADING[1]}
+      </h2>
 
-        {/* --- SLIDER AREA --- */}
-        {/* We use onMouseEnter/Leave here to pause the auto-play */}
-        <div 
-          className="relative w-full max-w-6xl mx-auto h-[400px] flex items-center justify-center"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-        >
-          
-          {/* Navigation Buttons */}
-          <button 
-            onClick={handlePrev}
-            className="absolute left-0 lg:left-12 z-20 p-3 rounded-full bg-white border border-slate-100 shadow-lg text-slate-500 hover:text-black hover:scale-110 transition-all hidden md:flex items-center justify-center"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          
-          <button 
-            onClick={handleNext}
-            className="absolute right-0 lg:right-12 z-20 p-3 rounded-full bg-white border border-slate-100 shadow-lg text-slate-500 hover:text-black hover:scale-110 transition-all hidden md:flex items-center justify-center"
-          >
-            <ArrowRight className="w-5 h-5" />
-          </button>
+      <div
+        className="relative mx-auto mt-12 max-w-[1220px] md:mt-20"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Client testimonials"
+      >
+        {/* Card */}
+        <div className="relative min-h-[560px] overflow-hidden rounded-[32px] bg-white md:min-h-[570px] md:rounded-[48px]">
+          <AnimatePresence mode="wait" initial={false} custom={dir}>
+            <motion.div
+              key={item.id}
+              custom={dir}
+              initial={reduce ? false : { opacity: 0, x: dir * 40 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={reduce ? undefined : { opacity: 0, x: dir * -40 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="flex h-full min-h-[560px] flex-col justify-between px-6 py-8 md:min-h-[570px] md:px-[74px] md:py-[64px]"
+              aria-live="polite"
+            >
+              {/* Top: person + rating */}
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  {item.img ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={item.img}
+                      alt={item.name}
+                      className="h-14 w-14 rounded-full object-cover md:h-16 md:w-16"
+                    />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="flex h-14 w-14 items-center justify-center rounded-full text-[26px] font-medium text-white md:h-16 md:w-16 md:text-[30px]"
+                      style={{ background: AVATAR_COLORS[index % AVATAR_COLORS.length] }}
+                    >
+                      {item.name.charAt(0)}
+                    </span>
+                  )}
+                  <div>
+                    <p className="text-[17px] font-medium leading-tight tracking-[-0.03em]">
+                      {item.name}
+                    </p>
+                    <p className="mt-1 text-[15px] tracking-[-0.02em] text-black/55">
+                      {item.role}
+                    </p>
+                  </div>
+                </div>
 
-          {/* Cards Container */}
-          <div className="flex items-center justify-center w-full relative">
-            <AnimatePresence mode="popLayout" initial={false}>
-              {visibleTestimonials.map((item, index) => {
-                const isCenter = index === 1;
-                const isLeft = index === 0;
-                const isRight = index === 2;
+                <div
+                  className="flex items-center gap-3"
+                  aria-label={`Rated ${item.rating}`}
+                >
+                  <span className="text-[16px] tracking-[-0.02em]">
+                    {item.rating}
+                  </span>
+                  <div className="flex gap-1 text-[#f4722b]">
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <Star key={i} size={19} fill="currentColor" strokeWidth={0} />
+                    ))}
+                  </div>
+                </div>
+              </div>
 
-                return (
-                  <motion.div
-                    key={item.id}
-                    layout
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    animate={{ 
-                      scale: isCenter ? 1.05 : 0.9, 
-                      opacity: isCenter ? 1 : 0.5,
-                      x: isCenter ? 0 : isLeft ? -20 : 20,
-                      zIndex: isCenter ? 10 : 0,
-                      filter: isCenter ? "blur(0px)" : "blur(1px)"
-                    }}
-                    exit={{ scale: 0.8, opacity: 0 }}
-                    transition={{ 
-                      layout: { duration: 0.5, type: "spring", stiffness: 170, damping: 25 }, 
-                      opacity: { duration: 0.3 } 
-                    }}
-                    onClick={() => {
-                        if (isLeft) handlePrev();
-                        if (isRight) handleNext();
-                    }}
-                    className={`
-                      relative rounded-[2rem] p-8 flex flex-col justify-between h-[340px] w-full max-w-[380px] md:max-w-[420px] cursor-pointer shadow-xl transition-shadow duration-300 mx-2 md:mx-4
-                      ${isCenter 
-                        ? "bg-[#1A1A1A] text-white shadow-2xl ring-1 ring-white/10" 
-                        : "bg-[#F9FAFB] text-slate-600 hover:bg-white hidden md:flex"
-                      }
-                      ${!isCenter && "hidden md:flex"} 
-                    `}
+              {/* Quote */}
+              <blockquote className="my-8 text-[22px] font-normal leading-[1.5] tracking-[-0.035em] md:my-10 md:max-w-[1000px] md:text-[34px]">
+                “{item.text}”
+              </blockquote>
+
+              {/* Stats */}
+              <div className="grid grid-cols-2">
+                {item.stats.map((s, i) => (
+                  <div
+                    key={s.label}
+                    className={i === 1 ? "border-l border-black/10 pl-5 md:pl-10" : "pr-4"}
                   >
-                    {/* Center Glow */}
-                    {isCenter && (
-                      <div className="absolute top-0 left-0 w-full h-full overflow-hidden rounded-[2rem] pointer-events-none">
-                        <div className="absolute top-[-50px] left-[-50px] w-[200px] h-[200px] bg-gradient-to-br from-violet-400 via-indigo-500 to-purple-600 blur-[80px] opacity-50"></div>
-                      </div>
-                    )}
-
-                    {/* Content */}
-                    <div className="relative z-10 flex flex-col h-full justify-between text-left">
-                      <div className={`w-14 h-14 rounded-full p-1 ${isCenter ? "bg-white/10 backdrop-blur-md" : "bg-white shadow-sm"}`}>
-                        <img src={item.img} alt={item.name} className="w-full h-full rounded-full object-cover" />
-                      </div>
-
-                      <p className={`text-base leading-relaxed ${isCenter ? "text-gray-200" : "text-slate-500"}`}>
-                        "{item.text}"
-                      </p>
-
-                      <div>
-                        <h4 className={`font-bold text-lg ${isCenter ? "text-white" : "text-slate-900"}`}>
-                          {item.name}
-                        </h4>
-                        <span className={`text-sm ${isCenter ? "text-gray-400" : "text-slate-400"}`}>
-                          {item.role}
-                        </span>
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </AnimatePresence>
-          </div>
+                    <p className="text-[28px] font-medium leading-none tracking-[-0.05em] sm:text-[40px] md:text-[56px]">
+                      {s.value}
+                    </p>
+                    <p className="mt-2.5 text-[13px] tracking-[-0.02em] text-black/60 md:mt-4 md:text-[16px]">
+                      {s.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
 
-        {/* --- PROGRESS INDICATOR (Optional visual aid) --- */}
-        <div className="flex gap-2 mt-8">
-            {TESTIMONIALS.map((_, idx) => (
-                <div 
-                    key={idx} 
-                    className={`h-1.5 rounded-full transition-all duration-300 ${idx === activeIndex ? "w-8 bg-slate-800" : "w-2 bg-slate-300"}`}
-                />
-            ))}
-        </div>
-{/* 
-        <button className="mt-8 bg-[#1A1A1A] hover:bg-black text-white px-8 py-3 rounded-full font-medium transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5">
-          Read success stories
-        </button> */}
+        {/* Arrows: overlap the card edges on desktop */}
+        <button
+          type="button"
+          onClick={() => go(-1)}
+          aria-label="Previous testimonial"
+          className={`${arrow} absolute left-0 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 md:flex`}
+        >
+          <ArrowLeft size={22} strokeWidth={1.5} />
+        </button>
+        <button
+          type="button"
+          onClick={() => go(1)}
+          aria-label="Next testimonial"
+          className={`${arrow} absolute right-0 top-1/2 hidden -translate-y-1/2 translate-x-1/2 md:flex`}
+        >
+          <ArrowRight size={22} strokeWidth={1.5} />
+        </button>
 
+        {/* Mobile controls */}
+        <div className="mt-6 flex items-center justify-center gap-4 md:hidden">
+          <button
+            type="button"
+            onClick={() => go(-1)}
+            aria-label="Previous testimonial"
+            className={arrow}
+          >
+            <ArrowLeft size={20} strokeWidth={1.5} />
+          </button>
+          <button
+            type="button"
+            onClick={() => go(1)}
+            aria-label="Next testimonial"
+            className={arrow}
+          >
+            <ArrowRight size={20} strokeWidth={1.5} />
+          </button>
+        </div>
+      </div>
+
+      {/* Progress dots */}
+      <div className="mt-8 flex justify-center gap-2">
+        {TESTIMONIALS.map((t, i) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setState([i, i > index ? 1 : -1])}
+            aria-label={`Show testimonial ${i + 1}`}
+            aria-current={i === index}
+            className={`h-1.5 rounded-full transition-all duration-300 ${
+              i === index ? "w-8 bg-black" : "w-2 bg-black/20 hover:bg-black/40"
+            }`}
+          />
+        ))}
       </div>
     </section>
   );
-};
-
-export default Testimonials;
+}

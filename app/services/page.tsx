@@ -2,10 +2,12 @@
 // Server component: no "use client", no state, no JS needed for the buttons or FAQs.
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Link from "next/link";
+import { Inter_Tight } from "next/font/google";
 import {
   AppWindow,
+  ArrowUpRight,
   Check,
-  ChevronDown,
   Cloud,
   FileText,
   Gauge,
@@ -13,6 +15,7 @@ import {
   Headset,
   LayoutTemplate,
   Lock,
+  Plus,
   Server,
   ShieldCheck,
   ShoppingBag,
@@ -21,10 +24,13 @@ import {
   Zap,
 } from "lucide-react";
 
+const sans = Inter_Tight({ subsets: ["latin"], display: "swap" });
+const ACCENT = "#3b5bff";
+
 export const metadata: Metadata = {
-  title: "Services | Codevira",
+  title: "Services | CodeVira Labs",
   description:
-    "Cloud, product engineering and case studies from Codevira's managed services team.",
+    "Cloud, product engineering and case studies from CodeVira Labs' managed services team.",
 };
 
 type Service = {
@@ -34,10 +40,12 @@ type Service = {
   features: string[]; // what is included
   bestFor: string; // who it suits
   icon: ReactNode;
+  href?: string; // optional: link to a page instead of the contact form
+  cta?: string;
 };
 type Group = { id: string; label: string; intro: string; items: Service[] };
 
-const icon = "h-5 w-5";
+const icon = 22;
 
 const groups: Group[] = [
   {
@@ -58,7 +66,7 @@ const groups: Group[] = [
           "Monthly cost reviews and right-sizing",
         ],
         bestFor: "Teams that need to grow fast or move off their own servers.",
-        icon: <Cloud className={icon} />,
+        icon: <Cloud size={icon} />,
       },
       {
         title: "Microsoft Azure",
@@ -72,7 +80,7 @@ const groups: Group[] = [
           "Governance policies, budgets and audit reports",
         ],
         bestFor: "Companies already using Microsoft 365 or Windows Server.",
-        icon: <AppWindow className={icon} />,
+        icon: <AppWindow size={icon} />,
       },
       {
         title: "Google Cloud Platform",
@@ -86,7 +94,7 @@ const groups: Group[] = [
           "Cloud Run for simple, pay-as-you-use services",
         ],
         bestFor: "Data-heavy products and teams running containers at scale.",
-        icon: <Globe className={icon} />,
+        icon: <Globe size={icon} />,
       },
       {
         title: "Private Cloud",
@@ -100,7 +108,7 @@ const groups: Group[] = [
           "24/7 monitoring and patching by our team",
         ],
         bestFor: "Regulated industries and workloads with strict data rules.",
-        icon: <Server className={icon} />,
+        icon: <Server size={icon} />,
       },
       {
         title: "Multi-Cloud Security",
@@ -114,7 +122,7 @@ const groups: Group[] = [
           "Incident response plan and regular drills",
         ],
         bestFor: "Companies using more than one cloud, or preparing for an audit.",
-        icon: <ShieldCheck className={icon} />,
+        icon: <ShieldCheck size={icon} />,
       },
     ],
   },
@@ -136,7 +144,7 @@ const groups: Group[] = [
           "Search-friendly pages with server-side rendering",
         ],
         bestFor: "New web apps, redesigns and slow or hard-to-maintain sites.",
-        icon: <LayoutTemplate className={icon} />,
+        icon: <LayoutTemplate size={icon} />,
       },
       {
         title: "Backend Systems",
@@ -150,7 +158,7 @@ const groups: Group[] = [
           "Automated testing and deployment pipelines",
         ],
         bestFor: "Products that need a solid core or are outgrowing their first version.",
-        icon: <Terminal className={icon} />,
+        icon: <Terminal size={icon} />,
       },
       {
         title: "E-commerce",
@@ -164,7 +172,7 @@ const groups: Group[] = [
           "Inventory and order sync with your back office",
         ],
         bestFor: "Brands launching a store or moving to a new platform.",
-        icon: <ShoppingBag className={icon} />,
+        icon: <ShoppingBag size={icon} />,
       },
       {
         title: "Headless CMS",
@@ -178,7 +186,7 @@ const groups: Group[] = [
           "Migration of content from your current CMS",
         ],
         bestFor: "Marketing teams that publish often across several channels.",
-        icon: <FileText className={icon} />,
+        icon: <FileText size={icon} />,
       },
     ],
   },
@@ -199,7 +207,9 @@ const groups: Group[] = [
           "References available on request",
         ],
         bestFor: "Anyone comparing partners or planning a similar project.",
-        icon: <Zap className={icon} />,
+        icon: <Zap size={icon} />,
+        href: "/case-studies",
+        cta: "View case studies",
       },
     ],
   },
@@ -209,22 +219,22 @@ const reasons = [
   {
     title: "One team, start to finish",
     desc: "Cloud, backend and frontend engineers work together, so nothing gets lost between vendors.",
-    icon: <Users className="h-6 w-6" />,
+    icon: <Users size={24} />,
   },
   {
     title: "Security built in",
     desc: "Access control, monitoring and patching are part of every engagement, not an add-on.",
-    icon: <Lock className="h-6 w-6" />,
+    icon: <Lock size={24} />,
   },
   {
     title: "Fast, steady delivery",
     desc: "Small releases ship often, with clear status updates so you always know where things stand.",
-    icon: <Gauge className="h-6 w-6" />,
+    icon: <Gauge size={24} />,
   },
   {
     title: "Support when you need it",
     desc: "A named contact and a response commitment for every plan, including after launch.",
-    icon: <Headset className="h-6 w-6" />,
+    icon: <Headset size={24} />,
   },
 ];
 
@@ -251,6 +261,9 @@ const faqs = [
   },
 ];
 
+const focus =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
+
 /**
  * A real <button> that sends the visitor to /contact-us.
  * It is a plain GET form, so it works in a server component without client JS.
@@ -262,24 +275,19 @@ function ContactButton({
   children = "Contact us",
 }: {
   service?: string;
-  variant?: "dark" | "primary" | "outline" | "light";
+  variant?: "dark" | "white";
   children?: ReactNode;
 }) {
-  const styles = {
-    dark: "bg-[#1A1A1A] text-white hover:bg-black",
-    primary:
-      "bg-[#8B5CF6] text-white border border-[#8B5CF6] shadow-[0_10px_15px_-3px_rgba(139,92,246,0.35),0_4px_6px_-4px_rgba(139,92,246,0.35)] hover:opacity-80",
-    outline:
-      "bg-white text-[#171717] border border-[#CCCCCC] hover:bg-[#F3F4F6]",
-    light: "bg-white text-black hover:opacity-80",
-  }[variant];
-
+  const styles =
+    variant === "dark"
+      ? "bg-black text-white shadow-[10px_12px_22px_-10px_rgba(0,0,0,0.4)] focus-visible:outline-black"
+      : "bg-white text-black shadow-[12px_16px_28px_-12px_rgba(0,0,0,0.3)] focus-visible:outline-black";
   return (
     <form action="/contact-us" method="get">
       {service && <input type="hidden" name="service" value={service} />}
       <button
         type="submit"
-        className={`inline-flex h-12 cursor-pointer items-center justify-center rounded-full px-8 text-[16px] font-medium leading-6 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] focus-visible:ring-offset-2 ${styles}`}
+        className={`inline-flex cursor-pointer rounded-full px-7 py-3.5 text-[15px] font-medium tracking-[-0.02em] transition-transform duration-300 hover:-translate-y-0.5 ${focus} ${styles}`}
       >
         {children}
       </button>
@@ -287,155 +295,140 @@ function ContactButton({
   );
 }
 
+function ServiceCard({ s }: { s: Service }) {
+  return (
+    <li className="flex flex-col rounded-[28px] bg-white p-2.5 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.2)] ring-1 ring-black/5 md:rounded-[36px]">
+      <div className="flex flex-1 flex-col p-5 md:p-7">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black text-white">
+          {s.icon}
+        </span>
+        <h3 className="mt-6 text-[26px] font-medium leading-none tracking-[-0.05em] md:text-[30px]">
+          {s.title}
+        </h3>
+        <p className="mt-2 text-[14px] tracking-[-0.02em] text-black/55 md:text-[15px]">
+          {s.desc}
+        </p>
+
+        <p className="mt-5 text-[15px] leading-relaxed tracking-[-0.01em] text-black/80">
+          {s.about}
+        </p>
+
+        <ul className="mt-6 space-y-3">
+          {s.features.map((f) => (
+            <li key={f} className="flex gap-3 text-[14px] leading-snug tracking-[-0.01em] text-black/75">
+              <span
+                className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white"
+                style={{ background: ACCENT }}
+              >
+                <Check size={12} aria-hidden="true" />
+              </span>
+              <span>{f}</span>
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-6 flex-1 rounded-2xl bg-[#f2f2f2] p-4 text-[14px] leading-relaxed text-black/65">
+          <span className="font-medium text-black">Best for:</span> {s.bestFor}
+        </p>
+
+        <div className="mt-6">
+          {s.href ? (
+            <Link
+              href={s.href}
+              className={`inline-flex items-center gap-2 rounded-full bg-black px-7 py-3.5 text-[15px] font-medium tracking-[-0.02em] text-white shadow-[10px_12px_22px_-10px_rgba(0,0,0,0.4)] transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-black ${focus}`}
+            >
+              {s.cta ?? "Learn more"}
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          ) : (
+            <ContactButton service={s.title} />
+          )}
+        </div>
+      </div>
+    </li>
+  );
+}
+
 export default function ServicesPage() {
   return (
-    <main className="bg-white font-sans text-[#171717] antialiased">
+    <main className={`${sans.className} w-full bg-[#fafafa] text-[#0b0b0b]`}>
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rotate-12 opacity-30 blur-[24px]"
-          style={{
-            background:
-              "linear-gradient(to right bottom, #8B5CF6 0%, #A5B4FC 100%)",
-          }}
-        />
-        <div className="relative mx-auto max-w-[1400px] px-6 py-24 md:px-12 md:py-32">
-          <h1 className="max-w-[820px] text-[48px] font-normal leading-none tracking-[-1.2px] text-black md:text-[60px] md:tracking-[-1.5px]">
-            Cloud and product engineering, managed by one team
-          </h1>
-          <p className="mt-8 max-w-[620px] text-[18px] leading-[1.63] text-[#646464]">
-            We set up your infrastructure, build your product and keep both
-            running. You get one partner who answers for the whole stack.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-4">
-            <ContactButton variant="primary">Talk to our team</ContactButton>
-            <a
-              href="#services"
-              className="inline-flex h-12 items-center justify-center rounded-full border border-[#CCCCCC] bg-white px-8 text-[16px] font-medium leading-6 text-[#171717] transition hover:bg-[#F3F4F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] focus-visible:ring-offset-2"
-            >
-              See services
-            </a>
-          </div>
+      <section className="mx-auto flex max-w-[860px] flex-col items-center px-5 pb-12 pt-36 text-center md:pb-16 md:pt-44">
+        <h1 className="text-[36px] font-medium leading-[1.1] tracking-[-0.05em] sm:text-5xl md:text-[60px]">
+          Cloud and product engineering,
+          <br />
+          managed by one team
+        </h1>
+        <p className="mt-6 max-w-[620px] text-[16px] leading-relaxed tracking-[-0.02em] text-black/65 md:text-[18px]">
+          We set up your infrastructure, build your product and keep both
+          running. You get one partner who answers for the whole stack.
+        </p>
+
+        <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <ContactButton>Talk to our team</ContactButton>
         </div>
+
+        <nav aria-label="Service groups" className="mt-8 flex flex-wrap justify-center gap-2">
+          {groups.map((g) => (
+            <a
+              key={g.id}
+              href={`#${g.id}`}
+              className={`rounded-full bg-white px-5 py-2.5 text-[14px] font-medium tracking-[-0.02em] shadow-[6px_8px_18px_-10px_rgba(0,0,0,0.3)] ring-1 ring-black/5 transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-black ${focus}`}
+            >
+              {g.label}
+            </a>
+          ))}
+        </nav>
       </section>
 
       {/* Services */}
       <div id="services">
-        {groups.map((group, i) => {
-          const dark = i === 0;
-          const band = i === 1 ? "bg-[#F3F4F6]" : dark ? "bg-[#0A0A0A]" : "bg-white";
-          const muted = dark ? "text-[#A09EA5]" : "text-[#646464]";
-          return (
-            <section key={group.id} id={group.id} className={band}>
-              <div className="mx-auto max-w-[1400px] px-6 py-14 md:px-12 md:py-20">
-                <h2
-                  className={`text-[36px] font-normal leading-[1.1] tracking-[-0.9px] ${
-                    dark ? "text-white" : "text-black"
-                  }`}
-                >
+        {groups.map((group, i) => (
+          <section
+            key={group.id}
+            id={group.id}
+            className={`scroll-mt-20 ${i % 2 === 1 ? "bg-[#f3f4f6]" : ""}`}
+          >
+            <div className="mx-auto max-w-[1168px] px-4 py-16 md:px-8 md:py-24">
+              <div className="mx-auto max-w-[640px] text-center">
+                <h2 className="text-[32px] font-medium leading-[1.1] tracking-[-0.05em] md:text-[46px]">
                   {group.label}
                 </h2>
-                <p className={`mt-4 max-w-[560px] text-[16px] leading-[1.63] ${muted}`}>
+                <p className="mt-4 text-[16px] leading-relaxed tracking-[-0.02em] text-black/65 md:text-[17px]">
                   {group.intro}
                 </p>
-
-                <ul className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-                  {group.items.map((s) => (
-                    <li
-                      key={s.title}
-                      className={`flex flex-col border p-10 ${
-                        dark
-                          ? "border-white/10 bg-[#1A1A1A] text-white"
-                          : "border-[#E5E5E5] bg-white text-[#171717] shadow-[0_1px_3px_0_rgba(0,0,0,0.05),0_1px_2px_-1px_rgba(0,0,0,0.05)]"
-                      }`}
-                    >
-                      <span
-                        className={`mb-6 flex h-11 w-11 items-center justify-center rounded-full ${
-                          dark
-                            ? "bg-[#8B5CF6] text-white"
-                            : "bg-[#F3F4F6] text-[#8B5CF6]"
-                        }`}
-                      >
-                        {s.icon}
-                      </span>
-                      <h3 className="text-[20px] font-normal leading-[1.4]">
-                        {s.title}
-                      </h3>
-                      <p className={`mt-1 text-[14px] leading-[1.63] ${muted}`}>
-                        {s.desc}
-                      </p>
-
-                      <p className="mt-6 text-[16px] leading-[1.63]">{s.about}</p>
-
-                      <ul className="mt-6 space-y-3">
-                        {s.features.map((f) => (
-                          <li
-                            key={f}
-                            className="flex gap-3 text-[14px] leading-[1.43]"
-                          >
-                            <Check
-                              aria-hidden
-                              className="mt-0.5 h-4 w-4 shrink-0 text-[#8B5CF6]"
-                            />
-                            <span>{f}</span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      <p
-                        className={`mt-6 flex-1 border-t pt-6 text-[14px] leading-[1.63] ${
-                          dark ? "border-white/10" : "border-[#E5E5E5]"
-                        } ${muted}`}
-                      >
-                        <span
-                          className={`font-medium ${
-                            dark ? "text-white" : "text-black"
-                          }`}
-                        >
-                          Best for:
-                        </span>{" "}
-                        {s.bestFor}
-                      </p>
-
-                      <div className="mt-8">
-                        <ContactButton
-                          service={s.title}
-                          variant={dark ? "light" : "dark"}
-                        />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
               </div>
-            </section>
-          );
-        })}
+
+              <ul
+                className={`mt-12 grid gap-6 md:mt-16 ${
+                  group.items.length === 1
+                    ? "mx-auto max-w-[560px]"
+                    : "md:grid-cols-2 xl:grid-cols-3"
+                }`}
+              >
+                {group.items.map((s) => (
+                  <ServiceCard key={s.title} s={s} />
+                ))}
+              </ul>
+            </div>
+          </section>
+        ))}
       </div>
 
       {/* Why us */}
-      <section className="relative overflow-hidden bg-black text-white">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.02) 1px, rgba(0,0,0,0) 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, rgba(0,0,0,0) 1px)",
-            backgroundSize: "48px 48px",
-          }}
-        />
-        <div className="relative mx-auto max-w-[1400px] px-6 py-14 md:px-12 md:py-24">
-          <h2 className="max-w-[640px] text-[48px] font-medium leading-[1.1] tracking-[-1.2px]">
-            Why teams choose Codevira
+      <section className="bg-black text-white">
+        <div className="mx-auto max-w-[1040px] px-5 py-20 md:py-28">
+          <h2 className="mx-auto max-w-[620px] text-center text-[32px] font-medium leading-[1.1] tracking-[-0.05em] md:text-[46px]">
+            Why teams choose CodeVira Labs
           </h2>
-          <div className="mt-14 grid gap-px border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-14 grid gap-px overflow-hidden rounded-[28px] bg-white/10 sm:grid-cols-2">
             {reasons.map((r) => (
-              <div key={r.title} className="bg-[#0A0A0A] p-10">
-                <span className="text-[#8B5CF6]">{r.icon}</span>
-                <h3 className="mt-6 text-[20px] font-normal leading-[1.25]">
+              <div key={r.title} className="bg-[#0b0b0b] p-8 md:p-10">
+                <span className="text-white/90">{r.icon}</span>
+                <h3 className="mt-5 text-[20px] font-medium tracking-[-0.03em]">
                   {r.title}
                 </h3>
-                <p className="mt-3 text-[14px] leading-[1.63] text-[#A09EA5]">
+                <p className="mt-2 max-w-[40ch] text-[15px] leading-relaxed text-white/55">
                   {r.desc}
                 </p>
               </div>
@@ -445,34 +438,56 @@ export default function ServicesPage() {
       </section>
 
       {/* FAQs */}
-      <section className="bg-white">
-        <div className="mx-auto grid max-w-[1400px] gap-12 px-6 py-14 md:px-12 md:py-24 lg:grid-cols-[1fr_2fr]">
+      <section>
+        <div className="mx-auto grid max-w-[1168px] gap-12 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-[1fr_1.6fr]">
           <div>
-            <h2 className="text-[48px] font-normal leading-[1.1] tracking-[-1.2px] text-black">
-              Frequently asked questions
+            <h2 className="text-[32px] font-medium leading-[1.1] tracking-[-0.05em] md:text-[46px]">
+              Got Questions?
+              <br />
+              We&apos;ve Got Answers
             </h2>
-            <p className="mt-4 max-w-[360px] text-[16px] leading-[1.63] text-[#646464]">
+            <p className="mt-4 max-w-[360px] text-[15px] leading-relaxed text-black/60">
               Can&apos;t find your answer? Send us a message and we will reply
               within one business day.
             </p>
             <div className="mt-8">
-              <ContactButton variant="outline">Ask a question</ContactButton>
+              <ContactButton variant="white">Ask a question</ContactButton>
             </div>
           </div>
 
-          <div className="border-t border-[#E5E5E5]">
+          <div className="border-t border-black/10">
             {faqs.map((f) => (
-              <details key={f.q} className="group border-b border-[#E5E5E5]">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-[20px] leading-[1.4] text-black transition hover:text-[#8B5CF6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] [&::-webkit-details-marker]:hidden">
+              <details key={f.q} className="group border-b border-black/10">
+                <summary
+                  className={`flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[16px] tracking-[-0.02em] transition-colors hover:text-black/60 focus-visible:outline-black ${focus} [&::-webkit-details-marker]:hidden`}
+                >
                   {f.q}
-                  <ChevronDown className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" />
+                  <Plus
+                    size={18}
+                    aria-hidden="true"
+                    className="shrink-0 transition-transform duration-300 group-open:rotate-45"
+                  />
                 </summary>
-                <p className="max-w-[680px] pb-6 text-[16px] leading-[1.63] text-[#646464]">
+                <p className="max-w-[640px] pb-6 text-[15px] leading-relaxed text-black/60">
                   {f.a}
                 </p>
               </details>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="bg-black px-5 py-20 text-center text-white md:py-28">
+        <h2 className="mx-auto max-w-[640px] text-[30px] font-medium leading-[1.1] tracking-[-0.05em] md:text-[46px]">
+          Ready to talk about your stack?
+        </h2>
+        <p className="mx-auto mt-5 max-w-[480px] text-[16px] tracking-[-0.02em] text-white/60">
+          Tell us what you run today and what you want to ship next. We will
+          reply with a plan.
+        </p>
+        <div className="mt-9 flex justify-center">
+          <ContactButton variant="white">Book a demo</ContactButton>
         </div>
       </section>
     </main>

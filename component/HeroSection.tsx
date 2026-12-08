@@ -1,178 +1,158 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, MoveRight, Sparkles } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Inter_Tight, Instrument_Serif } from "next/font/google";
+import { MonitorCloud, Sparkles, Star } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Inter_Tight } from "next/font/google";
 
 const sans = Inter_Tight({ subsets: ["latin"], display: "swap" });
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], display: "swap" });
 
-const services = [
-  "Managed IT Services",
-  "Web Development",
-  "App Development",
-  "Digital Marketing",
-  "DevOps & Server Management",
-];
+/* ------------------------------------------------------------------ */
+/*  CONTENT — edit everything here                                     */
+/* ------------------------------------------------------------------ */
 
-// One slide per business line. Swap the image URLs for your own anytime.
-const SLIDES = [
-  {
-    badge: "Your Technology & Growth Partner",
-    line1: "We build. We manage.",
-    line2: "You grow.",
-    text: "From powerful websites and mobile apps to managed IT, DevOps and digital marketing — we bring technology, creativity and strategy together to move your business forward.",
-    cta: "Let's Build Something",
-    image:
-      "https://images.unsplash.com/photo-1603201667141-5a2d4c673378",
+const CONTENT = {
+  badge: "Your Technology & Growth Partner",
+  heading: ["We Build. We Manage.", "You Grow."],
+  text: "From powerful websites and mobile apps to managed IT, DevOps and digital marketing, we bring technology, creativity and strategy together to move your business forward.",
+  rating: { score: "5.0", label: "49+ Reviews" }, // replace with your real numbers
+  primary: { label: "Book a Free 30-Min Call", href: "/contact-us" },
+  secondary: {
+    label: "Chat on WhatsApp",
+    href: "https://wa.me/919782321210", // replace with your number
   },
-  {
-    badge: "Web & App Development",
-    line1: "Websites that convert.",
-    line2: "Apps people keep.",
-    text: "Custom websites and mobile apps designed around your customers and engineered to scale — from your first user to your millionth.",
-    cta: "Start Your Project",
-    image:
-      "https://images.pexels.com/photos/7988079/pexels-photo-7988079.jpeg",
-  },
-  {
-    badge: "Managed IT & DevOps",
-    line1: "Servers that stay up.",
-    line2: "Teams that sleep.",
-    text: "24/7 monitoring, cloud hosting, CI/CD and server management — patched, backed up and watched, so downtime never reaches your customers.",
-    cta: "Talk to an Engineer",
-    image:
-      "https://images.unsplash.com/photo-1702301357371-10007a80060a",
-  },
-  {
-    badge: "Digital Marketing",
-    line1: "Traffic is easy.",
-    line2: "Customers are the goal.",
-    text: "SEO, performance ads and content that reach the right people — and a funnel that turns attention into enquiries, sales and repeat business.",
-    cta: "Grow My Business",
-    image:
-      "https://images.unsplash.com/photo-1542744173-8e7e53415bb0",
-  },
-];
+};
 
-const AUTOPLAY_MS = 7000;
+const VIDEO_SRC =
+  "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260815_034306_229eccbe-fd8f-40fb-8002-9868ef2bb1a8.mp4";
+const POSTER_SRC =
+  "https://cdn.prod.website-files.com/67449b182ce17a6b86b1d726/6afc0b80e7f3e3e0b9fc12c1_orbix-hero-poster.avif";
+
+/* ------------------------------------------------------------------ */
 
 export default function Hero() {
-  const [index, setIndex] = useState(0);
   const reduce = useReducedMotion();
-  const slide = SLIDES[index];
+  const [videoFailed, setVideoFailed] = useState(false);
 
-  // Auto-advance; the timer restarts whenever the slide changes (including manual clicks)
-  useEffect(() => {
-    if (reduce) return;
-    const t = setTimeout(() => setIndex((i) => (i + 1) % SLIDES.length), AUTOPLAY_MS);
-    return () => clearTimeout(t);
-  }, [index, reduce]);
+  // Staggered entrance, skipped when the visitor prefers reduced motion
+  const rise = (i) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 24 },
+          animate: { opacity: 1, y: 0 },
+          transition: {
+            duration: 0.7,
+            delay: 0.1 + i * 0.1,
+            ease: [0.22, 1, 0.36, 1],
+          },
+        };
 
   return (
-    <section className={`relative min-h-[100svh] w-full overflow-hidden bg-black text-white`}>
-      {/* Background images (crossfade) */}
-      <AnimatePresence initial={false}>
-        <motion.div
-          key={index}
-          initial={{ opacity: 0, scale: 1.06 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.4, ease: "easeOut" }}
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url('${slide.image}')` }}
-        />
-      </AnimatePresence>
+    <section
+      className={`${sans.className} relative isolate flex min-h-[100svh] w-full flex-col items-center overflow-hidden bg-[#dfe8f2] text-[#0b0b0b]`}
+    >
+      {/* Poster image: shows while the video loads, and stays if it fails */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-20 bg-cover bg-bottom"
+        style={{ backgroundImage: `url('${POSTER_SRC}')` }}
+      />
 
-      <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/25 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-black/40" />
+      {/* Showreel video */}
+      {!videoFailed && !reduce && (
+        <video
+          className="absolute inset-0 -z-10 h-full w-full object-cover object-bottom"
+          src={VIDEO_SRC}
+          poster={POSTER_SRC}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+          onError={() => setVideoFailed(true)}
+        />
+      )}
+
+      {/* Soft veil keeps the dark text readable over bright frames */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-[5] bg-gradient-to-b from-white/30 via-white/5 to-transparent"
+      />
 
       {/* Content */}
-      <div className="relative z-10 max-w-[1380px] mx-auto min-h-[100svh] px-5 md:px-10 flex flex-col justify-end">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 pt-36 pb-10 md:pb-14">
-          {/* Left: badge, headline, copy */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-[900px]"
-            >
-              <div className="inline-flex items-center gap-2 mb-6 text-[15px] font-semibold border-b">
-                {slide.badge}
-              </div>
+      <div className="relative z-10 mx-auto flex w-full max-w-[1100px] flex-col items-center px-5 pt-[18vh] text-center md:px-10 md:pt-[16vh]">
+        {/* Badge */}
+        <motion.div
+          {...rise(0)}
+          className="inline-flex items-center gap-3  px-5 py-3 text-[14px] border-b md:text-[15px]"
+        >
+          <MonitorCloud size={18} strokeWidth={1.5} />
+          {CONTENT.badge}
+        </motion.div>
 
-              <h1 className="text-[36px] sm:text-4xl lg:text-[52px] xl:text-[64px] leading-[1.02] tracking-[-0.055em]">
-                {slide.line1}
-                <br />
-                <span
-                  className={`${serif.className} italic font-normal tracking-[-0.035em] text-[1.1em] leading-[0.95]`}
-                >
-                  {slide.line2}
-                </span>
-              </h1>
+        {/* Heading */}
+        <motion.h1
+          {...rise(1)}
+          className="mt-8 text-[38px] font-medium leading-[1.05] tracking-[-0.055em] sm:text-5xl md:text-6xl lg:text-[72px]"
+        >
+          {CONTENT.heading[0]}
+          <br />
+          {CONTENT.heading[1]}
+        </motion.h1>
 
-              <p className="text-white/80 text-base md:text-lg leading-6 max-w-[560px] mt-6">
-                {slide.text}
-              </p>
-            </motion.div>
-          </AnimatePresence>
+        {/* Description */}
+        <motion.p
+          {...rise(2)}
+          className="mt-8 max-w-[720px] text-[15px] leading-relaxed tracking-[-0.02em] text-[#0b0b0b]/85 md:text-[17px]"
+        >
+          {CONTENT.text}
+        </motion.p>
 
-          {/* Right: CTAs */}
-          <div className="flex flex-wrap items-center gap-x-7 gap-y-4 shrink-0">
-           
-
-            <Link
-              href="/contact-us"
-              className="group flex items-center gap-5 bg-white text-[#17131f] pl-7 pr-2 py-2 rounded-full text-[15px] font-medium hover:bg-[#e4d8ff] transition-colors duration-300"
-            >
-              {slide.cta}
-              <span className="w-11 h-11 rounded-full bg-[#17131f] text-white flex items-center justify-center group-hover:rotate-45 transition-transform duration-300">
-                <ArrowUpRight size={19} />
-              </span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Bottom service strip */}
-        <div className="border-t border-white/20 py-6">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <p className="text-white/55 text-sm shrink-0">Everything your business needs</p>
-            <div className="flex flex-wrap gap-x-7 gap-y-2.5">
-              {services.map((service) => (
-                <div key={service} className="flex items-center gap-2 text-white/85 text-xs md:text-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#a78bfa]" />
-                  {service}
-                </div>
+        {/* Rating */}
+        <motion.div
+          {...rise(3)}
+          className="mt-10 flex items-center gap-3"
+          aria-label={`Rated ${CONTENT.rating.score} out of 5, ${CONTENT.rating.label}`}
+        >
+          <span className="text-[34px] font-medium leading-none tracking-[-0.04em]">
+            {CONTENT.rating.score}
+          </span>
+          <div className="text-left">
+            <div className="flex gap-0.5 text-[#edc038]">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <Star key={i} size={15} fill="currentColor" strokeWidth={0} />
               ))}
             </div>
+            <p className="mt-0.5 text-[13px] text-[#0b0b0b]/70">
+              {CONTENT.rating.label}
+            </p>
           </div>
-        </div>
-      </div>
+        </motion.div>
 
-      {/* Slide indicators (right edge) */}
-      <div className="hidden xl:flex absolute right-8 top-1/2 -translate-y-1/2 z-20 flex-col items-end gap-6">
-        {SLIDES.map((s, i) => {
-          const active = i === index;
-          return (
-            <button
-              key={s.badge}
-              onClick={() => setIndex(i)}
-              aria-label={`Go to slide ${i + 1}: ${s.badge}`}
-              aria-current={active}
-              className={`flex items-center gap-3 text-xs font-semibold tracking-wider transition-colors ${
-                active ? "text-white" : "text-white/45 hover:text-white/80"
-              }`}
-            >
-              {String(i + 1).padStart(2, "0")}
-              <span className={`h-px bg-current transition-all duration-500 ${active ? "w-9" : "w-4"}`} />
-            </button>
-          );
-        })}
+        {/* Buttons */}
+        <motion.div
+          {...rise(4)}
+          className="mt-9 flex flex-wrap items-center justify-center gap-4"
+        >
+          <Link
+            href={CONTENT.primary.href}
+            className="rounded-full bg-black px-7 py-4 text-[15px] font-medium tracking-[-0.02em] text-white shadow-[12px_14px_24px_-10px_rgba(0,0,0,0.35)] transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+          >
+            {CONTENT.primary.label}
+          </Link>
+
+          <a
+            href={CONTENT.secondary.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full bg-violet-500 px-7 py-4 text-[15px] font-medium tracking-[-0.02em] text-[#fff] shadow-[12px_14px_24px_-10px_rgba(0,0,0,0.25)] transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+          >
+            {CONTENT.secondary.label}
+          </a>
+        </motion.div>
       </div>
     </section>
   );
