@@ -60,7 +60,7 @@ export default function AIIntegrationPage() {
       {/* HERO */}
       <ServiceHero
         title="AI Integration That Makes Business Smarter"
-        subtitle="Bring artificial intelligence into your existing business systems. We integrate AI-powered tools, intelligent agents, and automated workflows to simplify operations, improve customer experiences, and unlock new possibilities."
+        description="Bring artificial intelligence into your existing business systems. We integrate AI-powered tools, intelligent agents, and automated workflows to simplify operations, improve customer experiences, and unlock new possibilities."
         image="/ai-integration.png"
         tags={[
           "AI Automation",
@@ -100,10 +100,10 @@ export default function AIIntegrationPage() {
       />
 
       {/* AI SHOWCASE */}
-      <ProductShowcase
+      {/* <ProductShowcase
         title="Connect Intelligence With Your Business Systems"
         description="From AI-powered customer support to intelligent internal workflows, we develop integrations that make your existing technology more capable and useful."
-      />
+      /> */}
 
       {/* SERVICES */}
       <div id="services">
