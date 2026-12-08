@@ -83,12 +83,18 @@ export const metadata = {
   category: "technology",
 };
 export default function Home() {
+  const slides2 = [
+  { name: "Sales CRM", text: "Track every lead, follow-up and deal in one place, so your sales team always knows what to do next.", image: "https://i.pinimg.com/1200x/58/b7/e5/58b7e5cfaa64e1ac05efc564d54f345e.jpg" },
+  { name: "Website design", text: "Clean, on-brand websites that explain what you do and make it easy for visitors to get in touch.", image: "https://i.pinimg.com/736x/89/4d/32/894d32b3342a0638dc022aa606496d5a.jpg" },
+  { name: "Web development", text: "Fast, secure and responsive web applications, built to grow along with your business.", image: "https://i.pinimg.com/736x/b5/80/79/b580798cf2e0ad5de939cd0ab833952b.jpg" },
+  { name: "App development", text: "Android and iOS apps that feel simple to use, from the first screen to checkout.", image: "https://i.pinimg.com/1200x/a2/fa/43/a2fa439788caefc3a5daeab7e68e0a2d.jpg" },
+];
   return (
     <div className="min-h-screen items-center justify-center bg-[#f4f5f8] font-sans dark:bg-black">
    <ServiceHero />
    <BeforeAfter />
    <WhyChooseUs />
-   <ProductShowcase />
+   <ProductShowcase slides={slides2} />
    <ServicesSection />
    <BusinessImpact />
    <ProcessTimeline />
