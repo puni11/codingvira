@@ -58,7 +58,7 @@ export default function ContentMarketingPage() {
       {/* HERO */}
       <ServiceHero
         title="Content Marketing That Builds Brands"
-        subtitle="Create content that connects with your audience, communicates your expertise, and turns attention into meaningful business opportunities."
+        description="Create content that connects with your audience, communicates your expertise, and turns attention into meaningful business opportunities."
         image="/content-marketing.png"
         tags={[
           "Content Strategy",
@@ -98,10 +98,10 @@ export default function ContentMarketingPage() {
       />
 
       {/* CONTENT SHOWCASE */}
-      <ProductShowcase
+      {/* <ProductShowcase
         title="Content Designed Around Your Business"
         description="From the first brand interaction to the final buying decision, we create consistent content experiences that communicate your value and help your audience take action."
-      />
+      /> */}
 
       {/* SERVICES */}
       <div id="services">

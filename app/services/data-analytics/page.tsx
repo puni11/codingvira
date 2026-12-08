@@ -59,7 +59,7 @@ export default function DataAnalyticsPage() {
       {/* HERO */}
       <ServiceHero
         title="Data Analytics That Drives Smarter Decisions"
-        subtitle="Turn complex business data into clear insights. We help you understand performance, identify opportunities, and make informed decisions through data analytics and business intelligence solutions."
+        description="Turn complex business data into clear insights. We help you understand performance, identify opportunities, and make informed decisions through data analytics and business intelligence solutions."
         image="/data.png"
         tags={[
           "Data Analytics",
@@ -99,10 +99,10 @@ export default function DataAnalyticsPage() {
       />
 
       {/* DATA ANALYTICS SHOWCASE */}
-      <ProductShowcase
+      {/* <ProductShowcase
         title="Transform Raw Data Into Business Intelligence"
         description="Connect information from different sources, create meaningful visualisations, and give your team access to insights that help move your business forward."
-      />
+      /> */}
 
       {/* SERVICES */}
       <div id="services">
