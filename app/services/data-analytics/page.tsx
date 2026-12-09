@@ -191,7 +191,7 @@ export default function DataAnalyticsPage() {
         title="Turn Data Into Measurable Business Insights"
         description="A well-designed analytics system helps your business move beyond disconnected spreadsheets and reports. Bring your data together to understand performance and identify what needs attention."
         photo={{
-          src: "/data-analytics.png",
+          src: "https://i.pinimg.com/736x/65/78/56/6578569a678d72157ecd27efb56bd8a3.jpg",
           title: "See the Bigger Business Picture",
           text: "Connect business data and make important information easier to understand.",
         }}

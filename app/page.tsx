@@ -15,6 +15,7 @@ import About from "@/component/About";
 import IndustriesSection from "@/component/IndustriesSection";
 import ServicesSection from "@/component/Serv";
 import FaqSection from "@/component/FAQSEction";
+import ProductsSection from "@/component/ProductsSection";
 export const metadata = {
   title: "CodeVira - cloud solutions, DevOps services, and website development",
   description:
@@ -98,6 +99,7 @@ export default function Home() {
      <ServicesSection />
      
      <IntegrationSection />
+     <ProductsSection />
      <IndustriesSection/>
      <ProcessSection />
      

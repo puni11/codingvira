@@ -59,7 +59,7 @@ export default function ContentMarketingPage() {
       <ServiceHero
         title="Content Marketing That Builds Brands"
         description="Create content that connects with your audience, communicates your expertise, and turns attention into meaningful business opportunities."
-        image="/content-marketing.png"
+        image="/cons.png"
         tags={[
           "Content Strategy",
           "SEO Content Writing",
@@ -190,7 +190,7 @@ export default function ContentMarketingPage() {
         title="Turn Valuable Content Into Business Growth"
         description="A consistent content strategy helps your business become easier to discover, more valuable to its audience, and more memorable throughout the buying journey."
         photo={{
-          src: "/content-marketing.png",
+          src: "https://i.pinimg.com/1200x/c8/7e/19/c87e1994bed58e3756c2d7b480301e4d.jpg",
           title: "A Stronger Content Presence",
           text: "Connect your brand message with the information your audience actually needs.",
         }}

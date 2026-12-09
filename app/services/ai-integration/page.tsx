@@ -61,7 +61,7 @@ export default function AIIntegrationPage() {
       <ServiceHero
         title="AI Integration That Makes Business Smarter"
         description="Bring artificial intelligence into your existing business systems. We integrate AI-powered tools, intelligent agents, and automated workflows to simplify operations, improve customer experiences, and unlock new possibilities."
-        image="/ai-integration.png"
+        image="/ai.png"
         tags={[
           "AI Automation",
           "AI Chatbots",
@@ -192,7 +192,7 @@ export default function AIIntegrationPage() {
         title="Turn AI Capabilities Into Business Value"
         description="AI integration is about more than adding a chatbot. It is about connecting intelligence with the systems and processes your business already depends on."
         photo={{
-          src: "/ai-integration.png",
+          src: "https://i.pinimg.com/1200x/d0/98/bc/d098bc7c099234321ed0e832721fc3f6.jpg",
           title: "Intelligence Across Your Business",
           text: "Connect AI models, applications, data, and workflows in one practical ecosystem.",
         }}
