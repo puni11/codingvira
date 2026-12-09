@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { MonitorCloud, Sparkles, Star } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -36,7 +36,7 @@ export default function Hero() {
   const [videoFailed, setVideoFailed] = useState(false);
 
   // Staggered entrance, skipped when the visitor prefers reduced motion
-  const rise = (i) =>
+  const rise = (i:number) =>
     reduce
       ? {}
       : {
