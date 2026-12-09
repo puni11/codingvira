@@ -128,17 +128,20 @@ export default function Navbar() {
     setServicesOpen(false);
   }, [pathname]);
 
-  useEffect(() => {
-    const handleEscape = (event) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        setServicesOpen(false);
-      }
-    };
+ useEffect(() => {
+  const handleEscape = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      setOpen(false);
+      setServicesOpen(false);
+    }
+  };
 
-    window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
-  }, []);
+  window.addEventListener("keydown", handleEscape);
+
+  return () => {
+    window.removeEventListener("keydown", handleEscape);
+  };
+}, []);
 
   return (
     <header
