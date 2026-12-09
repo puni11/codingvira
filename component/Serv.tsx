@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useRef } from "react";
@@ -50,18 +51,18 @@ type Tag = { label: string; icon: React.ReactNode };
 
 type Service = {
   title: [string, string];
-  tagline: string; // short line on the left of the inner panel
-  description: string; // paragraph on the right
-  pill: string; // label on the white pill button
+  tagline: string;
+  description: string;
+  pill: string;
   href: string;
-  color: string; // panel background
+  color: string;
   tags: Tag[];
-  /** Optional: screenshots for the bottom cards (same order as tags) */
   images?: string[];
 };
 
 const i = 20;
-const SERVICES = [
+
+const SERVICES: Service[] = [
   {
     title: ["Web & app", "development"],
     tagline: "Websites and apps built for your customers.",
@@ -234,6 +235,7 @@ const SERVICES = [
     ],
   },
 ];
+
 /* ------------------------------------------------------------------ */
 /*  PANEL                                                              */
 /* ------------------------------------------------------------------ */
@@ -255,6 +257,7 @@ function ServicePanel({
   // Earlier panels shrink slightly as later ones slide over them.
   const target = 1 - (total - 1 - index) * 0.012;
   const start = total > 1 ? index / (total - 1) : 0;
+
   const scale = useTransform(
     progress,
     isLast ? [0, 1] : [start, 1],
@@ -266,7 +269,11 @@ function ServicePanel({
   return (
     <div className="sticky top-0 h-screen w-full">
       <motion.article
-        style={{ scale, background: service.color, transformOrigin: "top center" }}
+        style={{
+          scale,
+          background: service.color,
+          transformOrigin: "top center",
+        }}
         className="flex h-full w-full flex-col overflow-hidden rounded-t-[28px] text-white md:rounded-t-[44px]"
       >
         {/* Title + number */}
@@ -276,6 +283,7 @@ function ServicePanel({
             <br />
             {service.title[1]}
           </h2>
+
           <span
             aria-hidden="true"
             className="text-[34px] font-medium leading-none tracking-[-0.06em] md:mt-3 md:text-[64px]"
@@ -305,6 +313,7 @@ function ServicePanel({
                 className="group inline-flex w-fit items-center gap-4 rounded-full bg-white px-6 py-3.5 text-[15px] font-medium tracking-[-0.02em] text-black shadow-[10px_16px_30px_-12px_rgba(0,0,0,0.45)] transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:mt-0 md:justify-self-center md:py-4"
               >
                 {service.pill}
+
                 <ArrowUpRight
                   size={16}
                   aria-hidden="true"
@@ -334,6 +343,7 @@ function ServicePanel({
             <div className="mt-auto hidden grid-cols-3 gap-3 pt-8 md:grid">
               {service.tags.map((t, k) => {
                 const img = service.images?.[k];
+
                 return (
                   <div
                     key={t.label}
@@ -351,6 +361,7 @@ function ServicePanel({
                         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/20">
                           {t.icon}
                         </span>
+
                         <span className="text-[17px] tracking-[-0.02em]">
                           {t.label}
                         </span>

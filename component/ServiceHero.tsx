@@ -15,6 +15,7 @@ import {
   Megaphone,
   Database,
 } from "lucide-react";
+import type { IconType } from "react-icons";
 import {
   SiReact, SiNextdotjs, SiTypescript, SiTailwindcss, SiNodedotjs,
   SiMongodb, SiPostgresql, SiFigma, SiDocker, SiGit,
@@ -35,7 +36,14 @@ const icons = [
   Database,
 ];
 
-const techStackByService = {
+type TechStackItem = {
+  name: string;
+  color: string;
+  symbol?: string;
+  Icon?: IconType;
+};
+
+const techStackByService: Record<string, TechStackItem[]> = {
   cloud: [
     { name: "AWS", symbol: "AWS", color: "#FF9900" },
     { name: "Microsoft Azure", symbol: "AZ", color: "#0078D4" },
