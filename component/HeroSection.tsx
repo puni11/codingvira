@@ -1,66 +1,70 @@
+
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
-import { MonitorCloud, Sparkles, Star } from "lucide-react";
+import { MonitorCloud, Star } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Inter_Tight } from "next/font/google";
 
-const sans = Inter_Tight({ subsets: ["latin"], display: "swap" });
-
-/* ------------------------------------------------------------------ */
-/*  CONTENT — edit everything here                                     */
-/* ------------------------------------------------------------------ */
+const sans = Inter_Tight({
+  subsets: ["latin"],
+  display: "swap",
+});
 
 const CONTENT = {
   badge: "Your Technology & Growth Partner",
   heading: ["We Build. We Manage.", "You Grow."],
   text: "From powerful websites and mobile apps to managed IT, DevOps and digital marketing, we bring technology, creativity and strategy together to move your business forward.",
-  rating: { score: "5.0", label: "49+ Reviews" }, // replace with your real numbers
-  primary: { label: "Book a Free 30-Min Call", href: "/contact-us" },
+  rating: {
+    score: "5.0",
+    label: "49+ Reviews",
+  },
+  primary: {
+    label: "Book a Free 30-Min Call",
+    href: "/contact-us",
+  },
   secondary: {
     label: "Chat on WhatsApp",
-    href: "https://wa.me/919782321210", // replace with your number
+    href: "https://wa.me/919782321210",
   },
 };
 
 const VIDEO_SRC =
   "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260815_034306_229eccbe-fd8f-40fb-8002-9868ef2bb1a8.mp4";
+
 const POSTER_SRC =
   "https://cdn.prod.website-files.com/67449b182ce17a6b86b1d726/6afc0b80e7f3e3e0b9fc12c1_orbix-hero-poster.avif";
-
-/* ------------------------------------------------------------------ */
 
 export default function Hero() {
   const reduce = useReducedMotion();
   const [videoFailed, setVideoFailed] = useState(false);
 
-  // Staggered entrance, skipped when the visitor prefers reduced motion
-  const rise = (i:number) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y: 24 },
-          animate: { opacity: 1, y: 0 },
-          transition: {
-            duration: 0.7,
-            delay: 0.1 + i * 0.1,
-            ease: [0.22, 1, 0.36, 1],
-          },
-        };
+  // Staggered entrance animation
+  const rise = (i: number) => ({
+    initial: reduce ? false : { opacity: 0, y: 24 },
+    animate: { opacity: 1, y: 0 },
+    transition: {
+      duration: 0.7,
+      delay: reduce ? 0 : 0.1 + i * 0.1,
+      ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
+    },
+  });
 
   return (
     <section
       className={`${sans.className} relative isolate flex min-h-[100svh] w-full flex-col items-center overflow-hidden bg-[#dfe8f2] text-[#0b0b0b]`}
     >
-      {/* Poster image: shows while the video loads, and stays if it fails */}
+      {/* Poster background */}
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-20 bg-cover bg-bottom"
-        style={{ backgroundImage: `url('${POSTER_SRC}')` }}
+        style={{
+          backgroundImage: `url('${POSTER_SRC}')`,
+        }}
       />
 
-      {/* Showreel video */}
+      {/* Background showreel */}
       {!videoFailed && !reduce && (
         <video
           className="absolute inset-0 -z-10 h-full w-full object-cover object-bottom"
@@ -76,18 +80,19 @@ export default function Hero() {
         />
       )}
 
-      {/* Soft veil keeps the dark text readable over bright frames */}
+      {/* Readability overlay */}
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-[5] bg-gradient-to-b from-white/30 via-white/5 to-transparent"
       />
 
-      {/* Content */}
+      {/* Main content */}
       <div className="relative z-10 mx-auto flex w-full max-w-[1100px] flex-col items-center px-5 pt-[18vh] text-center md:px-10 md:pt-[16vh]">
+
         {/* Badge */}
         <motion.div
           {...rise(0)}
-          className="inline-flex items-center gap-3  px-5 py-3 text-[14px] border-b md:text-[15px]"
+          className="inline-flex items-center gap-3 border-b px-5 py-3 text-[14px] md:text-[15px]"
         >
           <MonitorCloud size={18} strokeWidth={1.5} />
           {CONTENT.badge}
@@ -120,19 +125,26 @@ export default function Hero() {
           <span className="text-[34px] font-medium leading-none tracking-[-0.04em]">
             {CONTENT.rating.score}
           </span>
+
           <div className="text-left">
             <div className="flex gap-0.5 text-[#edc038]">
               {[0, 1, 2, 3, 4].map((i) => (
-                <Star key={i} size={15} fill="currentColor" strokeWidth={0} />
+                <Star
+                  key={i}
+                  size={15}
+                  fill="currentColor"
+                  strokeWidth={0}
+                />
               ))}
             </div>
+
             <p className="mt-0.5 text-[13px] text-[#0b0b0b]/70">
               {CONTENT.rating.label}
             </p>
           </div>
         </motion.div>
 
-        {/* Buttons */}
+        {/* CTA Buttons */}
         <motion.div
           {...rise(4)}
           className="mt-9 flex flex-wrap items-center justify-center gap-4"
@@ -148,11 +160,12 @@ export default function Hero() {
             href={CONTENT.secondary.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full bg-violet-500 px-7 py-4 text-[15px] font-medium tracking-[-0.02em] text-[#fff] shadow-[12px_14px_24px_-10px_rgba(0,0,0,0.25)] transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+            className="rounded-full bg-violet-500 px-7 py-4 text-[15px] font-medium tracking-[-0.02em] text-white shadow-[12px_14px_24px_-10px_rgba(0,0,0,0.25)] transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
           >
             {CONTENT.secondary.label}
           </a>
         </motion.div>
+
       </div>
     </section>
   );
