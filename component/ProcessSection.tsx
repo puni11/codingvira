@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -23,10 +24,37 @@ const sans = Inter_Tight({
 });
 
 /* ------------------------------------------------------------------ */
-/*  CONTENT                                                            */
+/* TYPES                                                               */
 /* ------------------------------------------------------------------ */
 
-const PROCESSES = [
+type ProcessId =
+  | "development"
+  | "infrastructure"
+  | "security"
+  | "growth";
+
+type ProcessItem = {
+  id: ProcessId;
+  theme: "light" | "dark";
+  title: [string, string];
+  description: string;
+};
+
+type EarsProps = {
+  side: "left" | "right";
+};
+
+type PanelProps = {
+  item: ProcessItem;
+  isLast: boolean;
+  width: number;
+};
+
+/* ------------------------------------------------------------------ */
+/* CONTENT                                                             */
+/* ------------------------------------------------------------------ */
+
+const PROCESSES: ProcessItem[] = [
   {
     id: "development",
     theme: "light",
@@ -67,14 +95,14 @@ const INTRO = {
 const ACCENT = "#3b5bff";
 
 /* ------------------------------------------------------------------ */
-/*  MOCKUPS                                                            */
+/* MOCKUPS                                                              */
 /* ------------------------------------------------------------------ */
 
-/* 01 — Development: timeline card (light panel) */
+/* 01 — Development: timeline card */
+
 function DevelopmentMockup() {
   return (
-    <div className="relative w-full max-w-[460px] mx-auto">
-      {/* soft backdrop plate */}
+    <div className="relative mx-auto w-full max-w-[460px]">
       <div className="absolute inset-x-0 top-[12%] bottom-[-4%] rounded-3xl bg-[#f6f7f6]" />
 
       <div className="relative mx-auto w-[min(300px,72vw)] rounded-[28px] border-[5px] border-[#e9ebee] bg-white p-5 shadow-sm">
@@ -82,23 +110,34 @@ function DevelopmentMockup() {
           <span className="text-[13px] font-medium text-neutral-900">
             Build Timeline
           </span>
+
           <span className="rounded-full bg-neutral-100 px-2 py-1 text-[9px] text-neutral-700">
             On track
           </span>
         </div>
 
-        <p className="mt-6 text-[10px] text-neutral-400">Ship Product</p>
+        <p className="mt-6 text-[10px] text-neutral-400">
+          Ship Product
+        </p>
+
         <p className="text-[24px] font-medium leading-tight tracking-[-0.03em] text-neutral-900">
           In Weeks
         </p>
 
         <svg viewBox="0 0 260 150" className="mt-2 w-full">
           <defs>
-            <linearGradient id="devLine" x1="0" y1="1" x2="1" y2="0">
+            <linearGradient
+              id="devLine"
+              x1="0"
+              y1="1"
+              x2="1"
+              y2="0"
+            >
               <stop offset="0" stopColor={ACCENT} stopOpacity="0.1" />
               <stop offset="1" stopColor={ACCENT} />
             </linearGradient>
           </defs>
+
           <path
             d="M6 140 C 70 138 120 120 160 90 S 225 40 244 18"
             fill="none"
@@ -106,13 +145,20 @@ function DevelopmentMockup() {
             strokeWidth="3"
             strokeLinecap="round"
           />
+
           {[
             { x: 52, y: 136, l: "Plan", dx: -4, dy: -12 },
             { x: 118, y: 118, l: "Design", dx: -10, dy: -14 },
             { x: 178, y: 80, l: "Build", dx: -8, dy: -14 },
           ].map((p) => (
             <g key={p.l}>
-              <circle cx={p.x} cy={p.y} r="4" fill={ACCENT} />
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r="4"
+                fill={ACCENT}
+              />
+
               <text
                 x={p.x + p.dx}
                 y={p.y + p.dy}
@@ -123,8 +169,17 @@ function DevelopmentMockup() {
               </text>
             </g>
           ))}
-          <circle cx="244" cy="18" r="13" fill={ACCENT} fillOpacity="0.18" />
+
+          <circle
+            cx="244"
+            cy="18"
+            r="13"
+            fill={ACCENT}
+            fillOpacity="0.18"
+          />
+
           <circle cx="244" cy="18" r="6" fill={ACCENT} />
+
           <text x="204" y="14" fontSize="9" fill="#8a8f98">
             Launch
           </text>
@@ -134,6 +189,7 @@ function DevelopmentMockup() {
           <p className="max-w-[140px] text-[10px] leading-snug text-neutral-400">
             Let&apos;s build your next product and launch it in weeks.
           </p>
+
           <span
             className="flex h-9 w-9 items-center justify-center rounded-full text-white"
             style={{ background: ACCENT }}
@@ -146,7 +202,8 @@ function DevelopmentMockup() {
   );
 }
 
-/* 02 — Infrastructure: white card on blue gradient (dark panel) */
+/* 02 — Infrastructure */
+
 function InfrastructureMockup() {
   const avatars = [
     { t: "AK", c: "#3b4fe0" },
@@ -154,10 +211,10 @@ function InfrastructureMockup() {
     { t: "M", c: "#f5c518", dark: true },
     { t: "+6", c: "#2b2f36" },
   ];
+
   return (
     <div className="relative mx-auto w-full max-w-[580px] rounded-[26px] bg-gradient-to-b from-[#365277] to-[#5f7fb0] px-5 py-8 sm:px-10 sm:py-12">
       <div className="relative">
-        {/* stacked-card depth */}
         <div className="absolute inset-x-6 -bottom-2 h-6 rounded-b-2xl bg-white/40" />
         <div className="absolute inset-x-3 -bottom-1 h-6 rounded-b-2xl bg-white/70" />
 
@@ -166,8 +223,12 @@ function InfrastructureMockup() {
             <span className="text-[17px] font-medium tracking-[-0.02em]">
               Cloud Cluster
             </span>
-            <span className="text-[10px] text-neutral-400">Region: Mumbai</span>
+
+            <span className="text-[10px] text-neutral-400">
+              Region: Mumbai
+            </span>
           </div>
+
           <p className="mt-3 max-w-[330px] text-[11px] leading-relaxed text-neutral-700">
             Hosting, automatic backups and scaling rules managed for your
             application, with zero downtime deploys.
@@ -188,6 +249,7 @@ function InfrastructureMockup() {
                 </span>
               ))}
             </div>
+
             <span className="rounded-full bg-emerald-100 px-3 py-1 text-[10px] font-medium text-emerald-700">
               Healthy
             </span>
@@ -207,6 +269,7 @@ function InfrastructureMockup() {
                 <b className="font-semibold">{c.n}</b> {c.l}
               </span>
             ))}
+
             <span className="ml-auto flex h-9 w-9 items-center justify-center rounded-full bg-black text-white">
               <Plus size={15} />
             </span>
@@ -217,22 +280,25 @@ function InfrastructureMockup() {
   );
 }
 
-/* 03 — Security & Support: browser frame dashboard (light panel) */
+/* 03 — Security & Support */
+
 function SecurityMockup() {
   const rows = [
     { l: "SSL certificate", v: "Valid", w: "100%" },
     { l: "Firewall rules", v: "Active", w: "92%" },
     { l: "Backups verified", v: "Today", w: "84%" },
   ];
+
   return (
     <div className="relative mx-auto w-full max-w-[600px] overflow-hidden rounded-t-xl border border-neutral-200 bg-[#f5f5f5]">
-      {/* browser chrome */}
       <div className="flex items-center gap-2 border-b border-neutral-200 bg-white px-3 py-2">
         <span className="h-2 w-2 rounded-full bg-red-400" />
         <span className="h-2 w-2 rounded-full bg-amber-400" />
         <span className="h-2 w-2 rounded-full bg-green-400" />
+
         <span className="mx-auto flex w-3/5 items-center justify-center gap-1 rounded-md bg-neutral-100 py-0.5 text-[8px] text-neutral-500">
-          <Lock size={8} /> https://status.yourcompany.com
+          <Lock size={8} />
+          https://status.yourcompany.com
         </span>
       </div>
 
@@ -242,15 +308,20 @@ function SecurityMockup() {
             <span className="text-[12px] font-medium text-neutral-900">
               Security Overview
             </span>
+
             <ShieldCheck size={18} style={{ color: ACCENT }} />
           </div>
+
           <p
             className="mt-5 text-[52px] font-medium leading-none tracking-[-0.06em]"
             style={{ color: ACCENT }}
           >
             99.99%
           </p>
-          <p className="mt-1 text-[11px] text-neutral-500">Server uptime</p>
+
+          <p className="mt-1 text-[11px] text-neutral-500">
+            Server uptime
+          </p>
 
           <div className="mt-5 space-y-3">
             {rows.map((r) => (
@@ -259,10 +330,14 @@ function SecurityMockup() {
                   <span>{r.l}</span>
                   <span>{r.v}</span>
                 </div>
+
                 <div className="h-1.5 rounded-full bg-neutral-100">
                   <div
                     className="h-full rounded-full"
-                    style={{ width: r.w, background: ACCENT }}
+                    style={{
+                      width: r.w,
+                      background: ACCENT,
+                    }}
                   />
                 </div>
               </div>
@@ -272,19 +347,35 @@ function SecurityMockup() {
 
         <div className="grid grid-cols-2 content-start gap-3 sm:grid-cols-1">
           {[
-            { i: <Globe size={16} />, t: "24/7 Monitoring", s: "Alerts in under 1 min" },
-            { i: <Database size={16} />, t: "Secure Backups", s: "Every 6 hours" },
-            { i: <MessageSquare size={16} />, t: "Priority Support", s: "Avg. reply 8 min" },
+            {
+              i: <Globe size={16} />,
+              t: "24/7 Monitoring",
+              s: "Alerts in under 1 min",
+            },
+            {
+              i: <Database size={16} />,
+              t: "Secure Backups",
+              s: "Every 6 hours",
+            },
+            {
+              i: <MessageSquare size={16} />,
+              t: "Priority Support",
+              s: "Avg. reply 8 min",
+            },
           ].map((c) => (
             <div
               key={c.t}
               className="rounded-xl bg-white p-4 shadow-sm"
             >
               <span style={{ color: ACCENT }}>{c.i}</span>
+
               <p className="mt-2 text-[12px] font-medium text-neutral-900">
                 {c.t}
               </p>
-              <p className="text-[10px] text-neutral-400">{c.s}</p>
+
+              <p className="text-[10px] text-neutral-400">
+                {c.s}
+              </p>
             </div>
           ))}
         </div>
@@ -293,7 +384,8 @@ function SecurityMockup() {
   );
 }
 
-/* 04 — Optimise & Grow: KPI card with floating pills (dark panel) */
+/* 04 — Optimise & Grow */
+
 function GrowthMockup() {
   const pills = [
     { x: "62%", y: "8%", c: "#5b3df0", t: "134M" },
@@ -301,9 +393,11 @@ function GrowthMockup() {
     { x: "32%", y: "48%", c: "#8f7ef5", t: "134M" },
     { x: "10%", y: "68%", c: "#b3a8f8", t: "134M" },
   ];
+
   return (
     <div className="relative mx-auto w-full max-w-[600px]">
       <div className="absolute inset-x-[6%] -top-5 bottom-[-5%] rounded-3xl bg-[#14141a]" />
+
       <div className="relative rounded-[24px] border-[3px] border-[#ecebf5] bg-white p-5 sm:p-6">
         <div className="flex items-start justify-between">
           <p className="text-[14px] font-medium leading-tight text-neutral-900">
@@ -311,8 +405,10 @@ function GrowthMockup() {
             <br />
             Growth
           </p>
+
           <span className="flex items-center gap-1 rounded-lg bg-neutral-100 px-2 py-1 text-[9px] text-neutral-700">
-            This Month <ChevronDown size={10} />
+            This Month
+            <ChevronDown size={10} />
           </span>
         </div>
 
@@ -324,30 +420,37 @@ function GrowthMockup() {
             >
               93.3%
             </p>
+
             <p className="mt-2 text-[11px] text-neutral-500">
               Customer satisfaction
             </p>
+
             <p className="mt-6 text-[10px] italic text-neutral-400">
               Key Performance Indicator
             </p>
           </div>
 
           <div className="relative min-h-[170px]">
-            {/* grid lines */}
             <div className="absolute inset-0 flex justify-between">
               {[0, 1, 2, 3, 4].map((i) => (
                 <span key={i} className="w-px bg-neutral-100" />
               ))}
             </div>
+
             {pills.map((p, i) => (
               <span
                 key={i}
                 className="absolute rounded-full px-4 py-1.5 text-[10px] font-medium text-white shadow-md"
-                style={{ left: p.x, top: p.y, background: p.c }}
+                style={{
+                  left: p.x,
+                  top: p.y,
+                  background: p.c,
+                }}
               >
                 {p.t}
               </span>
             ))}
+
             <div className="absolute inset-x-0 -bottom-5 flex justify-between text-[8px] text-neutral-400">
               {["2023", "2023", "2024", "2025", "2026"].map((y, i) => (
                 <span key={i}>{y}</span>
@@ -360,17 +463,25 @@ function GrowthMockup() {
   );
 }
 
-const MOCKUPS = {
+/* ------------------------------------------------------------------ */
+/* MOCKUP REGISTRY                                                      */
+/* ------------------------------------------------------------------ */
+
+const MOCKUPS: Record<ProcessId, React.ComponentType> = {
   development: DevelopmentMockup,
   infrastructure: InfrastructureMockup,
   security: SecurityMockup,
   growth: GrowthMockup,
 };
 
-/* Curved "ear" that a dark panel pushes over its neighbour at the top and bottom corners */
-function Ears({ side }) {
+/* ------------------------------------------------------------------ */
+/* CURVED EARS                                                          */
+/* ------------------------------------------------------------------ */
+
+function Ears({ side }: EarsProps) {
   const right = side === "right";
-  const base = {
+
+  const base: React.CSSProperties = {
     position: "absolute",
     width: 24,
     height: 48,
@@ -379,12 +490,22 @@ function Ears({ side }) {
     [right ? "right" : "left"]: -24,
     transform: right ? undefined : "scaleX(-1)",
   };
+
   const path = "M0 0 H24 V10 C24 28 14 40 0 48 Z";
+
   return (
     <>
-      <svg aria-hidden="true" viewBox="0 0 24 48" style={{ ...base, top: 0 }}>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 48"
+        style={{
+          ...base,
+          top: 0,
+        }}
+      >
         <path d={path} fill="#000" />
       </svg>
+
       <svg
         aria-hidden="true"
         viewBox="0 0 24 48"
@@ -401,10 +522,10 @@ function Ears({ side }) {
 }
 
 /* ------------------------------------------------------------------ */
-/*  PANEL                                                              */
+/* PANEL                                                                */
 /* ------------------------------------------------------------------ */
 
-function Panel({ item, isLast, width }) {
+function Panel({ item, isLast, width }: PanelProps) {
   const dark = item.theme === "dark";
   const Mockup = MOCKUPS[item.id];
 
@@ -415,7 +536,6 @@ function Panel({ item, isLast, width }) {
       }`}
       style={{ width: `${width}vw` }}
     >
-      {/* curved corners over the white neighbours */}
       {dark && <Ears side="left" />}
       {dark && !isLast && <Ears side="right" />}
 
@@ -442,50 +562,69 @@ function Panel({ item, isLast, width }) {
   );
 }
 
-/* Intro heading panel (full screen, centered, shown first) */
+/* ------------------------------------------------------------------ */
+/* INTRO PANEL                                                          */
+/* ------------------------------------------------------------------ */
+
 function IntroPanel() {
   return (
     <div className="relative flex h-screen w-screen shrink-0 items-center justify-center bg-black text-white">
       <Ears side="right" />
+
       <div className="mx-auto flex w-full max-w-4xl flex-col items-center px-6 text-center">
         <div className="mb-6 inline-block border-b border-white/40 px-5 py-2 text-sm text-white/80">
           {INTRO.badge}
         </div>
+
         <h2 className="text-4xl font-medium leading-[1.05] tracking-[-0.045em] md:text-6xl lg:text-7xl">
           {INTRO.heading[0]}
           <br />
           {INTRO.heading[1]}
         </h2>
+
         <p className="mx-auto mt-8 max-w-xl text-lg leading-relaxed text-white/50">
           {INTRO.description}
         </p>
-        <p className="mt-12 text-sm text-white/40">Keep scrolling</p>
+
+        <p className="mt-12 text-sm text-white/40">
+          Keep scrolling
+        </p>
       </div>
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  SECTION                                                            */
+/* MAIN SECTION                                                         */
 /* ------------------------------------------------------------------ */
 
 export default function ProcessSection() {
-  const ref = useRef(null);
+  const ref = useRef<HTMLElement | null>(null);
   const count = PROCESSES.length;
 
-  // cards are half the screen on desktop, full width on mobile
+  // Cards are half the screen on desktop, full width on mobile.
   const [cardW, setCardW] = useState(50);
+
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
-    const update = () => setCardW(mq.matches ? 50 : 100);
+
+    const update = () => {
+      setCardW(mq.matches ? 50 : 100);
+    };
+
     update();
+
     mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
+
+    return () => {
+      mq.removeEventListener("change", update);
+    };
   }, []);
 
-  // intro is 100vw, then the cards. Total travel = count * cardW (vw)
+  // Intro is 100vw, then the cards.
+  // Total travel = count * cardW (vw).
   const travel = count * cardW;
-  const hold = 100; // extra scroll (in vh) where the last card waits
+  const hold = 100;
   const split = travel / (travel + hold);
 
   const { scrollYProgress } = useScroll({
@@ -504,17 +643,22 @@ export default function ProcessSection() {
     [0, split, 1],
     ["0vw", `-${travel}vw`, `-${travel}vw`]
   );
-  const barWidth = useTransform(smooth, [0, 1], ["0%", "100%"]);
 
   return (
     <section
       ref={ref}
       className={`${sans.className} relative w-full bg-black`}
-      style={{ height: `${100 + travel + hold}vh` }}
+      style={{
+        height: `${100 + travel + hold}vh`,
+      }}
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden">
-        <motion.div style={{ x }} className="flex h-full w-max will-change-transform">
+        <motion.div
+          style={{ x }}
+          className="flex h-full w-max will-change-transform"
+        >
           <IntroPanel />
+
           {PROCESSES.map((item, i) => (
             <Panel
               key={item.id}
@@ -524,8 +668,6 @@ export default function ProcessSection() {
             />
           ))}
         </motion.div>
-
-        
       </div>
     </section>
   );
